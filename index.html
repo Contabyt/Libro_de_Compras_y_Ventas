@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="es" class="light"> <!-- Inicia en modo claro por defecto -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libro de Ventas y Compras Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tema Oscuro (Paleta de la imagen de referencia) */
+            --bg-primary: #1E1B3A; /* Fondo principal oscuro */
+            --bg-secondary: #5B21B6; /* violet-700, para el fondo de los recuadros */
+            --input-bg-dark: #4C1D95; /* violet-800, para los campos de ingreso de datos */
+            --border-color: #8B5CF6; /* Borde violeta brillante */
+            --text-primary: #FFFFFF; /* Texto blanco para tarjetas */
+            --text-secondary: #E5E7EB; /* Texto gris claro para el fondo principal */
+            --accent-color: #8B5CF6; /* Acento violeta brillante */
+            --accent-hover: #7C3AED; /* Acento violeta más oscuro al pasar el mouse */
+            --summary-card-bg: #4C1D95; /* Usamos el mismo color de los inputs para consistencia */
+            --summary-card-text: #FFFFFF; /* Texto blanco para tarjetas de resumen */
+        }
+
+        html.light {
+            /* Tema Claro Original */
+            --bg-primary: #f5f3ff; /* violet-50 */
+            --bg-secondary: #ffffff;
+            --input-bg-dark: #ffffff;
+            --border-color: #ddd6fe; /* violet-200 */
+            --text-primary: #2e1065; /* violet-950 */
+            --text-secondary: #5b21b6; /* violet-700 */
+            --accent-color: #7c3aed; /* violet-600 */
+            --accent-hover: #6d28d9; /* violet-700 */
+            --summary-card-bg: #ede9fe; /* violet-100 */
+            --summary-card-text: #4c1d95; /* violet-900 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); }
+        .modal, .hidden-view { display: none; }
+        .modal.open { display: flex; }
+        
+        .form-input {
+            background-color: var(--bg-secondary);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        html.light .form-input {
+             background-color: var(--summary-card-bg); 
+             color: var(--text-primary);
+        }
+
+        html:not(.light) .form-input {
+            background-color: var(--input-bg-dark);
+        }
+
+        .form-input:focus {
+            --tw-ring-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px; /* Pill shape */
+            box-shadow: 0 1px 3px 0 rgba(0,0,0,.1), 0 1px 2px -1px rgba(0,0,0,.1);
+            transition: all 150ms ease-in-out;
+        }
+        .btn-primary { background-color: var(--accent-color); color: white; }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-secondary { background-color: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: var(--border-color); }
+        .btn-export { background-color: #16a34a; color: white; } /* green-600 */
+        .btn-export:hover { background-color: #15803d; } /* green-700 */
+        .btn-pdf { background-color: #dc2626; color: white; } /* red-600 */
+        .btn-pdf:hover { background-color: #b91c1c; } /* red-700 */
+
+
+        .card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); }
+        .summary-card {
+            background-color: var(--summary-card-bg);
+            color: var(--summary-card-text);
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .summary-card p:first-child {
+            opacity: 0.8;
+        }
+        .table-header { background-color: color-mix(in srgb, var(--bg-secondary) 50%, transparent); }
+        .table-row-hover:hover { background-color: color-mix(in srgb, var(--bg-secondary) 80%, var(--border-color) 20%); }
+        .tab { border-bottom: 2px solid transparent; }
+        .tab.active { border-bottom-color: var(--accent-color); color: var(--accent-color); }
+        .summary-input { background-color: var(--bg-primary); border: 1px solid var(--border-color); padding: 0.25rem 0.5rem; border-radius: 0.25rem; width: 100%; }
+        .summary-input.readonly { opacity: 0.7; cursor: not-allowed; }
+        
+        /* Ajustes de color para el tema oscuro */
+        html:not(.light) body {
+            color: var(--text-secondary); /* Texto claro para el fondo oscuro */
+        }
+        html:not(.light) .card,
+        html:not(.light) .btn-secondary {
+            color: var(--text-primary); /* Texto blanco para los recuadros violetas */
+        }
+        html:not(.light) .tab {
+            color: #A5B4FC; /* Texto de pestañas en violeta claro */
+            opacity: 0.8;
+        }
+        html:not(.light) .tab.active {
+            border-bottom-color: var(--accent-color); /* Borde de acento para la pestaña activa */
+            color: #FFFFFF; /* Texto blanco para la pestaña activa */
+            opacity: 1;
+        }
+        html:not(.light) .summary-input {
+            color: var(--text-primary);
+        }
+        /* Estilo para el icono del calendario en tema oscuro */
+        html:not(.light) input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+        
+        /* Color personalizado para el título principal en tema claro */
+        html.light header h1 {
+            color: #F9BDBD;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="mb-8 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold mb-1">Libro de Ventas y Compras</h1>
+                <p class="text-inherit opacity-80">Gestiona tus registros de ventas y compras.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                 <select id="companySelector" class="form-input block w-full md:w-64 rounded-md shadow-sm sm:text-sm">
+                    <option value="">Seleccione una empresa...</option>
+                </select>
+                <button id="manageCompaniesBtn" class="btn btn-secondary">Gestionar</button>
+                <button id="themeToggleBtn" class="btn btn-secondary !p-2"></button>
+            </div>
+        </header>
+
+        <!-- INFO EMPRESA -->
+        <div class="card p-6 rounded-lg shadow-lg mb-8">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-inherit" style="border-color: var(--border-color);">Información General y Período</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div><label for="nombreEmpresa" class="block text-sm font-medium opacity-80">Nombre de la Empresa</label><input type="text" id="nombreEmpresa" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input" readonly></div>
+                <div><label for="rifEmpresa" class="block text-sm font-medium opacity-80">RIF</label><input type="text" id="rifEmpresa" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input" readonly></div>
+                <div><label for="fechaDesde" class="block text-sm font-medium opacity-80">Desde</label><input type="date" id="fechaDesde" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input"></div>
+                <div><label for="fechaHasta" class="block text-sm font-medium opacity-80">Hasta</label><input type="date" id="fechaHasta" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input"></div>
+                
+                <div class="lg:col-span-4 flex items-end gap-2 mt-4 border-t pt-4" style="border-color: var(--border-color);">
+                    <div>
+                        <label for="yearSelector" class="block text-sm font-medium opacity-80">Consultar Año</label>
+                        <select id="yearSelector" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input">
+                            <option value="">-- Año --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="monthSelector" class="block text-sm font-medium opacity-80">Consultar Mes</label>
+                        <select id="monthSelector" class="mt-1 block w-full rounded-md shadow-sm sm:text-sm form-input">
+                            <option value="">-- Mes --</option>
+                        </select>
+                    </div>
+                    <button id="viewAllBtn" class="btn btn-secondary">Ver Todos</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PESTAÑAS DE NAVEGACIÓN -->
+        <div class="mb-6 border-b" style="border-color: var(--border-color);">
+            <nav class="flex space-x-4" aria-label="Tabs">
+                <button id="tab-sales" class="tab active font-medium px-3 py-2 text-sm rounded-t-md">Libro de Ventas</button>
+                <button id="tab-purchases" class="tab font-medium px-3 py-2 text-sm rounded-t-md">Libro de Compras</button>
+                <button id="tab-contacts" class="tab font-medium px-3 py-2 text-sm rounded-t-md">Contactos</button>
+                <button id="tab-concepts" class="tab font-medium px-3 py-2 text-sm rounded-t-md">Conceptos</button>
+                <button id="tab-rates" class="tab font-medium px-3 py-2 text-sm rounded-t-md">Tasas de Cambio</button>
+                <button id="tab-summary" class="tab font-medium px-3 py-2 text-sm rounded-t-md">Resumen IVA</button>
+            </nav>
+        </div>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main>
+            <!-- VISTA DE VENTAS -->
+            <div id="view-sales">
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <button id="addSaleBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        Agregar Venta
+                    </button>
+                    <div class="flex gap-2">
+                        <button id="exportSalesPdfBtn" class="btn btn-pdf">Exportar a PDF</button>
+                        <button id="exportSalesExcelBtn" class="btn btn-export">Exportar a Excel</button>
+                    </div>
+                </div>
+                <div class="card rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y" style="divide-color: var(--border-color);"><thead class="table-header"><tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">N°</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Fecha</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Cliente</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">RIF</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">N° Factura</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Moneda</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Total Ventas</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Base Imponible</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Impuesto</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Acciones</th>
+                        </tr></thead><tbody id="salesTableBody" class="divide-y" style="divide-color: var(--border-color);"></tbody></table>
+                    </div>
+                </div>
+                <div class="mt-8"><h2 class="text-xl font-semibold mb-4 text-inherit">Resumen de Ventas del Período</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    <div class="summary-card"><p class="text-sm font-medium">Total Ventas (c/IVA)</p><p id="summaryTotalVentas" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Ventas Exentas</p><p id="summaryVentasExentas" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Total Base Imponible</p><p id="summaryBaseImponible" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Total Débito Fiscal</p><p id="summaryImpuesto" class="text-2xl font-bold">0.00</p></div>
+                </div></div>
+            </div>
+
+            <!-- VISTA DE COMPRAS -->
+            <div id="view-purchases" class="hidden-view">
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <button id="addPurchaseBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        Agregar Compra
+                    </button>
+                     <div class="flex gap-2">
+                        <button id="exportPurchasesPdfBtn" class="btn btn-pdf">Exportar a PDF</button>
+                        <button id="exportPurchasesExcelBtn" class="btn btn-export">Exportar a Excel</button>
+                    </div>
+                </div>
+                <div class="card rounded-lg shadow-lg overflow-hidden">
+                     <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y" style="divide-color: var(--border-color);"><thead class="table-header"><tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">N°</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Fecha</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Proveedor</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">RIF</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">N° Factura</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Moneda</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Total Compras</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Base Imponible</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Crédito Fiscal</th><th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Acciones</th>
+                        </tr></thead><tbody id="purchasesTableBody" class="divide-y" style="divide-color: var(--border-color);"></tbody></table>
+                    </div>
+                </div>
+                <div class="mt-8"><h2 class="text-xl font-semibold mb-4 text-inherit">Resumen de Compras del Período</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    <div class="summary-card"><p class="text-sm font-medium">Total Compras (c/IVA)</p><p id="summaryTotalCompras" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Compras No Gravadas</p><p id="summaryComprasNoGravadas" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Total Base Imponible</p><p id="summaryBaseImponibleCompras" class="text-2xl font-bold">0.00</p></div>
+                    <div class="summary-card"><p class="text-sm font-medium">Total Crédito Fiscal</p><p id="summaryCreditoFiscal" class="text-2xl font-bold">0.00</p></div>
+                </div></div>
+            </div>
+
+            <!-- VISTA DE CONTACTOS -->
+            <div id="view-contacts" class="hidden-view">
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-inherit">Gestionar Contactos</h2>
+                    <button id="addContactBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        Agregar Contacto
+                    </button>
+                </div>
+                <div class="card rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y" style="divide-color: var(--border-color);">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Nombre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">RIF / C.I.</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Teléfono</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Dirección</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Tipo</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contactsTableBody" class="divide-y" style="divide-color: var(--border-color);">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA DE CONCEPTOS -->
+            <div id="view-concepts" class="hidden-view">
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-inherit">Gestionar Conceptos</h2>
+                    <button id="addConceptBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        Agregar Concepto
+                    </button>
+                </div>
+                <div class="card rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y" style="divide-color: var(--border-color);">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Descripción</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Precio Sugerido</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">IVA % Sugerido</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="conceptsTableBody" class="divide-y" style="divide-color: var(--border-color);">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA DE TASAS DE CAMBIO -->
+            <div id="view-rates" class="hidden-view">
+                <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-inherit">Gestionar Tasas de Cambio</h2>
+                    <button id="addRateBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        Agregar Tasa
+                    </button>
+                </div>
+                <div class="card rounded-lg shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y" style="divide-color: var(--border-color);">
+                            <thead class="table-header">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Fecha</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Moneda</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Tasa</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider opacity-80">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ratesTableBody" class="divide-y" style="divide-color: var(--border-color);">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- VISTA DE RESUMEN -->
+            <div id="view-summary" class="hidden-view">
+                 <div class="flex flex-wrap items-center justify-between mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-inherit">Resumen de Declaración IVA</h2>
+                     <div class="flex gap-2">
+                        <button id="exportSummaryPdfBtn" class="btn btn-pdf">Exportar a PDF</button>
+                        <button id="exportSummaryExcelBtn" class="btn btn-export">Exportar a Excel</button>
+                    </div>
+                </div>
+                <div class="card rounded-lg shadow-lg p-6">
+                    <form id="summaryForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 text-sm">
+                        <!-- Débitos Fiscales -->
+                        <div class="lg:col-span-1 space-y-2">
+                           <h3 class="font-bold text-base border-b pb-1 mb-2" style="border-color: var(--accent-color);">DEBITOS FISCALES</h3>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Ventas Internas No Gravadas</label><input type="number" step="0.01" id="s-ventasNoGravadas" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Ventas de Exportación</label><input type="number" step="0.01" id="s-ventasExportacion" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label>Base Imponible</label><input type="number" step="0.01" id="s-ventasBase" class="summary-input readonly" readonly><label>Débito Fiscal</label></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Ventas Gravadas Alicuota General</label><input type="number" step="0.01" id="s-ventasDebito" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Ventas Gravadas Alicuota General + Adicional</label><input type="number" step="0.01" id="s-ventasDebitoAdicional" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Ventas Gravadas Alicuota Reducida</label><input type="number" step="0.01" id="s-ventasDebitoReducida" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center font-bold"><label class="col-span-2">Total Ventas y Débitos Fiscales</label><input type="number" step="0.01" id="s-totalDebitos" class="summary-input readonly" readonly></div>
+                        </div>
+                        <!-- Créditos Fiscales -->
+                         <div class="lg:col-span-1 space-y-2">
+                           <h3 class="font-bold text-base border-b pb-1 mb-2" style="border-color: var(--accent-color);">CREDITOS FISCALES</h3>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Compras Internas No Gravadas</label><input type="number" step="0.01" id="s-comprasNoGravadas" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Compras de Exportación</label><input type="number" step="0.01" id="s-comprasExportacion" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label>Base Imponible</label><input type="number" step="0.01" id="s-comprasBase" class="summary-input readonly" readonly><label>Crédito Fiscal</label></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Compras Gravadas Alicuota General</label><input type="number" step="0.01" id="s-comprasCredito" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Compras Gravadas Alicuota General + Adicional</label><input type="number" step="0.01" id="s-comprasCreditoAdicional" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Compras Gravadas Alicuota Reducida</label><input type="number" step="0.01" id="s-comprasCreditoReducida" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center font-bold"><label class="col-span-2">Total Compras y Créditos Fiscales</label><input type="number" step="0.01" id="s-totalCreditos" class="summary-input readonly" readonly></div>
+                        </div>
+                        <!-- Autoliquidación -->
+                         <div class="lg:col-span-1 space-y-2">
+                           <h3 class="font-bold text-base border-b pb-1 mb-2" style="border-color: var(--accent-color);">AUTOLIQUIDACIÓN</h3>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Cuota Tributaria</label><input type="number" step="0.01" id="s-totalCuotaTributaria" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Créditos Fiscales Periodos Anteriores</label><input type="number" step="0.01" id="s-creditosAnteriores" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Total Créditos Fiscales</label><input type="number" step="0.01" id="s-totalCreditosFiscales" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Impuesto a Pagar (IVA)</label><input type="number" step="0.01" id="s-impuestoPagar" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Excedente Crédito Fiscal</label><input type="number" step="0.01" id="s-excedenteCredito" class="summary-input readonly" readonly></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Retenciones del Período</label><input type="number" step="0.01" id="s-retencionesPeriodo" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Retenciones Soportadas y Descontadas</label><input type="number" step="0.01" id="s-retencionesDescontadas" class="summary-input"></div>
+                           <div class="grid grid-cols-3 gap-2 items-center"><label class="col-span-2">Saldo Retenciones no Aplicado</label><input type="number" step="0.01" id="s-saldoRetenciones" class="summary-input readonly" readonly></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALES -->
+    <div id="saleModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-4xl shadow-lg rounded-md card"><div class="mt-3">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleSale">Agregar Venta</h3>
+        <form id="saleForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <datalist id="concept-list"></datalist>
+            <input type="hidden" id="saleId" name="saleId">
+            <!-- Datos del Cliente y Factura -->
+            <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            <div class="flex items-end gap-2">
+                <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Cliente</label>
+                    <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="customer">
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-secondary !p-2" id="addContactFromSaleBtn" title="Agregar Nuevo Contacto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                </button>
+            </div>
+            <input type="hidden" name="nombre">
+            <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Nro. Factura</label>
+                    <input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Moneda</label>
+                    <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        <option value="VES">Bs</option>
+                        <option value="USD">Dolares</option>
+                        <option value="EUR">Euros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Tasa de Cambio</label>
+                    <input type="number" step="any" name="tasa" value="1" class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="1.00">
+                </div>
+            </div>
+            <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            <div><label class="block text-sm font-medium opacity-80">IVA Retenido</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            <div class="md:col-span-2 border-t pt-4 mt-2 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
+                <div><label class="block text-sm font-medium opacity-80">No. Nota de Débito</label><input type="text" name="notaDebito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">N° Nota de Crédito</label><input type="text" name="notaCredito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            </div>
+            
+            <!-- Items de la Factura -->
+            <div class="md:col-span-2 mt-4">
+                <h4 class="text-md font-medium text-inherit mb-2">Items de la Factura</h4>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="table-header">
+                            <tr>
+                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80 w-2/5">Descripción</th>
+                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Cant.</th>
+                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Precio</th>
+                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">IVA %</th>
+                                <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80">Total</th>
+                                <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItemsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" id="addItemBtn" class="btn btn-secondary mt-2 !py-1 !px-3 !text-xs">Agregar Item</button>
+            </div>
+
+            <!-- Totales Calculados -->
+            <div class="md:col-span-2 mt-4 grid grid-cols-1 md:grid-cols-4 gap-4 border-t pt-4" style="border-color: var(--border-color);">
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Base Imponible</label>
+                    <input type="number" id="invoiceBaseImponible" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Ventas Exentas</label>
+                    <input type="number" id="invoiceVentasExentas" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Impuesto (IVA)</label>
+                    <input type="number" id="invoiceImpuestoTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80 font-bold">Total Factura</label>
+                    <input type="number" id="invoiceTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70 font-bold" readonly>
+                </div>
+            </div>
+             <input type="hidden" name="totalVentasConIVA" id="hiddenTotalVentasConIVA">
+             <input type="hidden" name="baseImponible" id="hiddenBaseImponible">
+             <input type="hidden" name="impuesto" id="hiddenImpuesto">
+             <input type="hidden" name="ventasExentas" id="hiddenVentasExentas">
+
+            <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div></div></div>
+
+    <div id="purchaseModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-3xl shadow-lg rounded-md card"><div class="mt-3">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitlePurchase">Agregar Compra</h3>
+        <form id="purchaseForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <input type="hidden" id="purchaseId" name="purchaseId">
+             <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+             <div class="flex items-end gap-2">
+                <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Proveedor</label>
+                    <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="supplier">
+                        <option value="">Seleccione un proveedor</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-secondary !p-2" id="addContactFromPurchaseBtn" title="Agregar Nuevo Contacto">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                </button>
+             </div>
+             <input type="hidden" name="nombre">
+             <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
+             <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium opacity-80">Nro. Factura</label><input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Moneda</label>
+                    <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        <option value="VES">Bs</option>
+                        <option value="USD">Dolares</option>
+                        <option value="EUR">Euros</option>
+                    </select>
+                </div>
+             </div>
+             <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+             <div><label class="block text-sm font-medium opacity-80">Total Compras con IVA</label><input type="number" step="0.01" name="totalComprasConIVA" id="totalComprasConIVA" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+             <div><label class="block text-sm font-medium opacity-80">Compras No Gravadas</label><input type="number" step="0.01" name="comprasNoGravadas" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+             <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div><label class="block text-sm font-medium opacity-80">% Alícuota IVA</label><input type="number" step="0.01" name="alicuota" id="alicuotaCompra" value="16" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+                <div><label class="block text-sm font-medium opacity-80">Base Imponible</label><input type="number" step="0.01" name="baseImponible" id="baseImponibleCompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+                <div><label class="block text-sm font-medium opacity-80">Crédito Fiscal (IVA)</label><input type="number" step="0.01" name="impuestoIVA" id="impuestoIVACompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+            </div>
+            <div class="md:col-span-2 border-t pt-4 mt-4 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
+                <div><label class="block text-sm font-medium opacity-80">IVA Retenido por Vendedor</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">Nro. Comprobante Ret.</label><input type="text" name="comprobanteRetencion" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            </div>
+            <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div></div></div>
+
+    <div id="companyModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4">Gestionar Empresas</h3>
+        <form id="companyForm" class="mb-4">
+            <input type="hidden" id="companyId">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label class="block text-sm font-medium opacity-80">Nombre Empresa</label><input type="text" id="newCompanyName" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" id="newCompanyRif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div class="md:col-span-2"><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" id="newCompanyAddress" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+            </div>
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" id="clearCompanyFormBtn" class="btn btn-secondary">Limpiar</button>
+                <button type="submit" class="btn btn-primary">Guardar Empresa</button>
+            </div>
+        </form>
+        <div id="companyList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        <div class="flex justify-end mt-4"><button type="button" id="closeCompanyModalBtn" class="btn btn-secondary">Cerrar</button></div>
+    </div></div>
+
+    <div id="contactModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleContact">Agregar Contacto</h3>
+        <form id="contactForm">
+            <input type="hidden" id="contactId" name="contactId">
+            <div class="space-y-4">
+                <div><label class="block text-sm font-medium opacity-80">Nombre</label><input type="text" name="name" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">Teléfono</label><input type="tel" name="phone" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" name="address" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">Tipo de Contacto</label>
+                    <select name="type" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        <option value="customer">Cliente</option>
+                        <option value="supplier">Proveedor</option>
+                        <option value="both">Ambos</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Contacto</button>
+            </div>
+        </form>
+    </div></div>
+
+    <div id="conceptModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleConcept">Agregar Concepto</h3>
+        <form id="conceptForm">
+            <input type="hidden" id="conceptId" name="conceptId">
+            <div class="space-y-4">
+                <div><label class="block text-sm font-medium opacity-80">Descripción</label><input type="text" name="description" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">Precio Sugerido</label><input type="number" step="any" name="price" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                <div><label class="block text-sm font-medium opacity-80">IVA % Sugerido</label>
+                    <select name="tax" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        <option value="16">16%</option>
+                        <option value="8">8%</option>
+                        <option value="31">31%</option>
+                        <option value="0">0%</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Concepto</button>
+            </div>
+        </form>
+    </div></div>
+
+    <div id="rateModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleRate">Agregar Tasa de Cambio</h3>
+        <form id="rateForm">
+            <input type="hidden" id="rateId" name="rateId">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Fecha</label>
+                    <input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Moneda</label>
+                    <select name="moneda" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        <option value="USD">Dolares (USD)</option>
+                        <option value="EUR">Euros (EUR)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium opacity-80">Tasa de Conversión (a Bs)</label>
+                    <input type="number" step="any" name="tasa" required class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="Ej: 36.50">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Tasa</button>
+            </div>
+        </form>
+    </div></div>
+
+    <div id="alert-container" class="fixed top-5 right-5 z-50"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, onSnapshot, updateDoc, deleteDoc, setDoc, getDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-books-app-pro';
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        // jsPDF setup
+        window.jspdf.jsPDF.autoTable = window.jspdf.autoTable;
+
+        let userId, companiesCollectionRef, settingsDocRef, unsubscribeSales, unsubscribePurchases, unsubscribeCompanies, unsubscribeSummary, unsubscribeContacts, unsubscribeRates, unsubscribeConcepts;
+        let allSalesData = [], allPurchasesData = [], companiesData = [], summaryManualData = {}, allContactsData = [], allRatesData = [], allConceptsData = [];
+        let selectedCompanyId = null, currentTheme = 'light', currentView = 'sales';
+        
+        const dom = {
+            companySelector: document.getElementById('companySelector'),
+            manageCompaniesBtn: document.getElementById('manageCompaniesBtn'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            tabSales: document.getElementById('tab-sales'),
+            tabPurchases: document.getElementById('tab-purchases'),
+            tabContacts: document.getElementById('tab-contacts'),
+            tabConcepts: document.getElementById('tab-concepts'),
+            tabRates: document.getElementById('tab-rates'),
+            tabSummary: document.getElementById('tab-summary'),
+            viewSales: document.getElementById('view-sales'),
+            viewPurchases: document.getElementById('view-purchases'),
+            viewContacts: document.getElementById('view-contacts'),
+            viewConcepts: document.getElementById('view-concepts'),
+            viewRates: document.getElementById('view-rates'),
+            viewSummary: document.getElementById('view-summary'),
+            saleModal: document.getElementById('saleModal'),
+            purchaseModal: document.getElementById('purchaseModal'),
+            companyModal: document.getElementById('companyModal'),
+            contactModal: document.getElementById('contactModal'),
+            conceptModal: document.getElementById('conceptModal'),
+            rateModal: document.getElementById('rateModal'),
+            saleForm: document.getElementById('saleForm'),
+            purchaseForm: document.getElementById('purchaseForm'),
+            companyForm: document.getElementById('companyForm'),
+            contactForm: document.getElementById('contactForm'),
+            conceptForm: document.getElementById('conceptForm'),
+            rateForm: document.getElementById('rateForm'),
+            summaryForm: document.getElementById('summaryForm'),
+            addSaleBtn: document.getElementById('addSaleBtn'),
+            exportSalesExcelBtn: document.getElementById('exportSalesExcelBtn'),
+            exportSalesPdfBtn: document.getElementById('exportSalesPdfBtn'),
+            salesTableBody: document.getElementById('salesTableBody'),
+            addPurchaseBtn: document.getElementById('addPurchaseBtn'),
+            exportPurchasesExcelBtn: document.getElementById('exportPurchasesExcelBtn'),
+            exportPurchasesPdfBtn: document.getElementById('exportPurchasesPdfBtn'),
+            purchasesTableBody: document.getElementById('purchasesTableBody'),
+            addContactBtn: document.getElementById('addContactBtn'),
+            contactsTableBody: document.getElementById('contactsTableBody'),
+            addConceptBtn: document.getElementById('addConceptBtn'),
+            conceptsTableBody: document.getElementById('conceptsTableBody'),
+            addRateBtn: document.getElementById('addRateBtn'),
+            ratesTableBody: document.getElementById('ratesTableBody'),
+            exportSummaryExcelBtn: document.getElementById('exportSummaryExcelBtn'),
+            exportSummaryPdfBtn: document.getElementById('exportSummaryPdfBtn'),
+            fechaDesde: document.getElementById('fechaDesde'),
+            fechaHasta: document.getElementById('fechaHasta'),
+            monthSelector: document.getElementById('monthSelector'),
+            yearSelector: document.getElementById('yearSelector'),
+            viewAllBtn: document.getElementById('viewAllBtn'),
+            addItemBtn: document.getElementById('addItemBtn'),
+            invoiceItemsTableBody: document.getElementById('invoiceItemsTableBody'),
+        };
+
+        const sunIcon = `<svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3.5a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 3.5zM5.05 5.05a.75.75 0 011.06 0l1.062 1.06a.75.75 0 01-1.06 1.06L5.05 6.11a.75.75 0 010-1.06zM3.5 10a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zM5.05 14.95a.75.75 0 010-1.06l1.06-1.062a.75.75 0 011.06 1.06L6.11 14.95a.75.75 0 01-1.06 0zM10 16.5a.75.75 0 01-.75-.75v-1.5a.75.75 0 011.5 0v1.5a.75.75 0 01-.75.75zM14.95 14.95a.75.75 0 01-1.06 0l-1.062-1.06a.75.75 0 011.06-1.06L14.95 13.89a.75.75 0 010 1.06zM16.5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5a.75.75 0 01.75.75zM14.95 5.05a.75.75 0 010 1.06l-1.06 1.062a.75.75 0 01-1.06-1.06L13.89 5.05a.75.75 0 011.06 0zM10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" /></svg>`;
+        const moonIcon = `<svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>`;
+
+        // --- INICIALIZACIÓN ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                companiesCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/companies`);
+                settingsDocRef = doc(db, `artifacts/${appId}/users/${userId}/settings/appState`);
+                await loadSettings();
+                listenToCompanies();
+            } else {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined') await signInWithCustomToken(auth, __initial_auth_token);
+                    else await signInAnonymously(auth);
+                } catch (error) { showAlert("Error de autenticación.", "error"); }
+            }
+        });
+
+        // --- UI Y GESTIÓN DE TEMA ---
+        function applyTheme(theme) {
+            document.documentElement.classList.toggle('light', theme === 'light');
+            dom.themeToggleBtn.innerHTML = theme === 'light' ? moonIcon : sunIcon;
+            currentTheme = theme;
+        }
+
+        function switchView(view) {
+            currentView = view;
+            ['sales', 'purchases', 'contacts', 'concepts', 'rates', 'summary'].forEach(v => {
+                const capitalized = v.charAt(0).toUpperCase() + v.slice(1);
+                const viewElement = dom[`view${capitalized}`] || document.getElementById(`view-${v}`);
+                if(viewElement) viewElement.classList.toggle('hidden-view', view !== v);
+                const tabElement = document.getElementById(`tab-${v}`);
+                if(tabElement) tabElement.classList.toggle('active', view === v);
+            });
+        }
+
+
+        dom.themeToggleBtn.addEventListener('click', () => { applyTheme(currentTheme === 'light' ? 'dark' : 'light'); saveSettings(); });
+        dom.tabSales.addEventListener('click', () => switchView('sales'));
+        dom.tabPurchases.addEventListener('click', () => switchView('purchases'));
+        dom.tabContacts.addEventListener('click', () => switchView('contacts'));
+        dom.tabConcepts.addEventListener('click', () => switchView('concepts'));
+        dom.tabRates.addEventListener('click', () => switchView('rates'));
+        dom.tabSummary.addEventListener('click', () => switchView('summary'));
+
+        // --- GESTIÓN DE EMPRESAS ---
+        function listenToCompanies() {
+            if (unsubscribeCompanies) unsubscribeCompanies();
+            unsubscribeCompanies = onSnapshot(companiesCollectionRef, (snapshot) => {
+                companiesData = snapshot.docs
+                    .map(doc => ({ id: doc.id, ...doc.data() }))
+                    .filter(c => c.name && c.rif); 
+                renderCompanySelector();
+                renderCompanyList();
+                if (selectedCompanyId && !companiesData.some(c => c.id === selectedCompanyId)) {
+                     selectCompany(null);
+                } else if (selectedCompanyId) {
+                    selectCompany(selectedCompanyId);
+                }
+            }, (error) => {
+                 showAlert("No se pudieron cargar los datos de las empresas.", "error");
+            });
+        }
+        function renderCompanySelector() {
+            dom.companySelector.innerHTML = '<option value="">Seleccione una empresa...</option>';
+            companiesData.forEach(c => dom.companySelector.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+            dom.companySelector.value = selectedCompanyId || "";
+        }
+        function renderCompanyList() {
+            document.getElementById('companyList').innerHTML = companiesData.map(c => `
+                <div class="summary-card flex justify-between items-center !p-2">
+                    <div>
+                        <p class="font-semibold">${c.name}</p>
+                        <p class="text-sm opacity-80">${c.rif}</p>
+                        <p class="text-xs opacity-60">${c.address || ''}</p>
+                    </div>
+                    <div>
+                        <button class="font-semibold hover:opacity-80" style="color: var(--accent-color);" data-action="edit-company" data-id="${c.id}">Editar</button>
+                        <button class="text-red-500 hover:text-red-400 ml-4 font-semibold" data-action="delete-company" data-id="${c.id}">Eliminar</button>
+                    </div>
+                </div>`).join('');
+        }
+        async function selectCompany(companyId) {
+            selectedCompanyId = companyId;
+            const company = companiesData.find(c => c.id === companyId);
+            document.getElementById('nombreEmpresa').value = company?.name || '';
+            document.getElementById('rifEmpresa').value = company?.rif || '';
+            await saveSettings();
+            listenToSales();
+            listenToPurchases();
+            listenToContacts();
+            listenToConcepts();
+            listenToRates();
+            listenToSummary();
+        }
+        dom.companySelector.addEventListener('change', () => selectCompany(dom.companySelector.value || null));
+        dom.companyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('companyId').value;
+            const data = { 
+                name: document.getElementById('newCompanyName').value, 
+                rif: document.getElementById('newCompanyRif').value,
+                address: document.getElementById('newCompanyAddress').value 
+            };
+            try {
+                if (id) await updateDoc(doc(companiesCollectionRef, id), data); else await addDoc(companiesCollectionRef, data);
+                showAlert(`Empresa ${id ? 'actualizada' : 'guardada'}.`, "success");
+                dom.companyForm.reset(); document.getElementById('companyId').value = '';
+            } catch (error) { showAlert("Error al guardar la empresa.", "error"); }
+        });
+        document.getElementById('companyList').addEventListener('click', async (e) => {
+            const { action, id } = e.target.dataset;
+            if (action === 'edit-company') {
+                const company = companiesData.find(c => c.id === id);
+                document.getElementById('companyId').value = company.id;
+                document.getElementById('newCompanyName').value = company.name;
+                document.getElementById('newCompanyRif').value = company.rif;
+                document.getElementById('newCompanyAddress').value = company.address || '';
+            } else if (action === 'delete-company' && await showConfirm("¿Eliminar esta empresa y todos sus registros?")) {
+                try { await deleteDoc(doc(companiesCollectionRef, id)); showAlert("Empresa eliminada.", "success"); } 
+                catch (error) { showAlert("Error al eliminar.", "error"); }
+            }
+        });
+        dom.manageCompaniesBtn.addEventListener('click', () => dom.companyModal.classList.add('open'));
+        document.getElementById('clearCompanyFormBtn').addEventListener('click', () => { dom.companyForm.reset(); document.getElementById('companyId').value = ''; });
+        document.getElementById('closeCompanyModalBtn').addEventListener('click', () => dom.companyModal.classList.remove('open'));
+
+        // --- GESTIÓN DE DATOS Y PERÍODO ---
+        
+        const filterByDate = (data) => {
+            const from = dom.fechaDesde.value;
+            const to = dom.fechaHasta.value;
+            if (!from && !to) return data;
+            return data.filter(item => {
+                const itemDate = item.fecha;
+                const isAfterFrom = from ? itemDate >= from : true;
+                const isBeforeTo = to ? itemDate <= to : true;
+                return isAfterFrom && isBeforeTo;
+            });
+        };
+        
+        function renderAndSummarize() {
+            renderSalesTable();
+            updateSalesSummary();
+            renderPurchasesTable();
+            updatePurchasesSummary();
+            renderContactsTable();
+            renderConceptsTable();
+            renderRatesTable();
+            updateSummaryView();
+            populatePeriodSelectors();
+        }
+
+        function createDataListener(type, tableBody) {
+            const collectionName = `${type}s`;
+            return () => {
+                if (type === 'sale' && unsubscribeSales) unsubscribeSales();
+                if (type === 'purchase' && unsubscribePurchases) unsubscribePurchases();
+                if (type === 'contact' && unsubscribeContacts) unsubscribeContacts();
+                if (type === 'concept' && unsubscribeConcepts) unsubscribeConcepts();
+                if (type === 'rate' && unsubscribeRates) unsubscribeRates();
+                
+                if (!userId) return;
+
+                if (!selectedCompanyId) {
+                    tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Seleccione una empresa para ver los registros.</td></tr>`;
+                    if (type === 'sale') allSalesData = []; 
+                    else if (type === 'purchase') allPurchasesData = [];
+                    else if (type === 'contact') allContactsData = [];
+                    else if (type === 'concept') allConceptsData = [];
+                    else if (type === 'rate') allRatesData = [];
+                    renderAndSummarize();
+                    return;
+                }
+                
+                tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Cargando...</td></tr>`;
+                const collectionRef = collection(db, `artifacts/${appId}/users/${userId}/${collectionName}`);
+                const q = query(collectionRef, where("companyId", "==", selectedCompanyId));
+                const unsubscribe = onSnapshot(q, (snapshot) => {
+                    const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    if (type === 'sale') allSalesData = data.sort((a, b) => new Date(a.fecha) - new Date(b.fecha)); 
+                    else if (type === 'purchase') allPurchasesData = data.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+                    else if (type === 'contact') {
+                        allContactsData = data.sort((a, b) => a.name.localeCompare(b.name));
+                        populateContactDropdowns();
+                    } else if (type === 'concept') {
+                        allConceptsData = data.sort((a, b) => a.description.localeCompare(b.description));
+                        populateConceptDatalist();
+                    }
+                    else if (type === 'rate') {
+                        allRatesData = data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                    }
+                    renderAndSummarize();
+                }, (error) => {
+                    console.error(`Error loading ${collectionName}:`, error);
+                    showAlert(`No se pudieron cargar los datos de ${collectionName}.`, "error");
+                    tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Error al cargar datos. Verifique los permisos de Firestore.</td></tr>`;
+                });
+
+                if (type === 'sale') unsubscribeSales = unsubscribe; 
+                else if (type === 'purchase') unsubscribePurchases = unsubscribe;
+                else if (type === 'contact') unsubscribeContacts = unsubscribe;
+                else if (type === 'concept') unsubscribeConcepts = unsubscribe;
+                else if (type === 'rate') unsubscribeRates = unsubscribe;
+            };
+        }
+
+        const listenToSales = createDataListener('sale', dom.salesTableBody);
+        const listenToPurchases = createDataListener('purchase', dom.purchasesTableBody);
+        const listenToContacts = createDataListener('contact', dom.contactsTableBody);
+        const listenToConcepts = createDataListener('concept', dom.conceptsTableBody);
+        const listenToRates = createDataListener('rate', dom.ratesTableBody);
+
+        function renderSalesTable() {
+            const salesData = filterByDate(allSalesData);
+            dom.salesTableBody.innerHTML = salesData.length === 0 ? `<tr><td colspan="10" class="text-center py-10 opacity-70">No hay ventas en el período seleccionado.</td></tr>` : salesData.map((s, i) => `
+                <tr class="table-row-hover">
+                    <td class="px-6 py-4 text-sm font-medium">${i + 1}</td><td class="px-6 py-4 text-sm">${formatDate(s.fecha)}</td><td class="px-6 py-4 text-sm">${s.nombre}</td><td class="px-6 py-4 text-sm">${s.rif}</td><td class="px-6 py-4 text-sm">${s.nroFactura}</td><td class="px-6 py-4 text-sm">${s.moneda || 'VES'}</td>
+                    <td class="px-6 py-4 text-sm text-right">${(parseFloat(s.totalVentasConIVA) || 0).toFixed(2)}</td><td class="px-6 py-4 text-sm text-right">${(parseFloat(s.baseImponible) || 0).toFixed(2)}</td><td class="px-6 py-4 text-sm text-right">${(parseFloat(s.impuesto) || 0).toFixed(2)}</td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <button class="font-semibold" style="color: var(--accent-color);" data-id="${s.id}" data-action="edit-sale">Editar</button>
+                        <button class="text-blue-500 ml-2 font-semibold" data-id="${s.id}" data-action="download-invoice">PDF</button>
+                        <button class="text-red-500 ml-2 font-semibold" data-id="${s.id}" data-action="delete-sale">Eliminar</button>
+                    </td>
+                </tr>`).join('');
+        }
+        function updateSalesSummary() {
+            const salesData = filterByDate(allSalesData);
+            const totals = salesData.reduce((acc, s) => ({
+                total: acc.total + (parseFloat(s.totalVentasConIVA) || 0), exentas: acc.exentas + (parseFloat(s.ventasExentas) || 0),
+                base: acc.base + (parseFloat(s.baseImponible) || 0), impuesto: acc.impuesto + (parseFloat(s.impuesto) || 0)
+            }), { total: 0, exentas: 0, base: 0, impuesto: 0 });
+            document.getElementById('summaryTotalVentas').textContent = totals.total.toFixed(2);
+            document.getElementById('summaryVentasExentas').textContent = totals.exentas.toFixed(2);
+            document.getElementById('summaryBaseImponible').textContent = totals.base.toFixed(2);
+            document.getElementById('summaryImpuesto').textContent = totals.impuesto.toFixed(2);
+        }
+        
+        function renderPurchasesTable() {
+            const purchasesData = filterByDate(allPurchasesData);
+            dom.purchasesTableBody.innerHTML = purchasesData.length === 0 ? `<tr><td colspan="10" class="text-center py-10 opacity-70">No hay compras en el período seleccionado.</td></tr>` : purchasesData.map((p, i) => `
+                <tr class="table-row-hover">
+                    <td class="px-6 py-4 text-sm font-medium">${i + 1}</td><td class="px-6 py-4 text-sm">${formatDate(p.fecha)}</td><td class="px-6 py-4 text-sm">${p.nombre}</td><td class="px-6 py-4 text-sm">${p.rif}</td><td class="px-6 py-4 text-sm">${p.nroFactura}</td><td class="px-6 py-4 text-sm">${p.moneda || 'VES'}</td>
+                    <td class="px-6 py-4 text-sm text-right">${(parseFloat(p.totalComprasConIVA) || 0).toFixed(2)}</td><td class="px-6 py-4 text-sm text-right">${(parseFloat(p.baseImponible) || 0).toFixed(2)}</td><td class="px-6 py-4 text-sm text-right">${(parseFloat(p.impuestoIVA) || 0).toFixed(2)}</td>
+                    <td class="px-6 py-4 text-sm font-medium"><button class="font-semibold" style="color: var(--accent-color);" data-id="${p.id}" data-action="edit-purchase">Editar</button><button class="text-red-500 ml-4 font-semibold" data-id="${p.id}" data-action="delete-purchase">Eliminar</button></td>
+                </tr>`).join('');
+        }
+        function updatePurchasesSummary() {
+            const purchasesData = filterByDate(allPurchasesData);
+            const totals = purchasesData.reduce((acc, p) => ({
+                total: acc.total + (parseFloat(p.totalComprasConIVA) || 0), noGravadas: acc.noGravadas + (parseFloat(p.comprasNoGravadas) || 0),
+                base: acc.base + (parseFloat(p.baseImponible) || 0), credito: acc.credito + (parseFloat(p.impuestoIVA) || 0)
+            }), { total: 0, noGravadas: 0, base: 0, credito: 0 });
+            document.getElementById('summaryTotalCompras').textContent = totals.total.toFixed(2);
+            document.getElementById('summaryComprasNoGravadas').textContent = totals.noGravadas.toFixed(2);
+            document.getElementById('summaryBaseImponibleCompras').textContent = totals.base.toFixed(2);
+            document.getElementById('summaryCreditoFiscal').textContent = totals.credito.toFixed(2);
+        }
+
+        // --- LÓGICA DE LA VISTA DE RESUMEN ---
+        function getSummaryDocRef() {
+            if (!selectedCompanyId || !userId) return null;
+            const fromDate = dom.fechaDesde.value;
+            if (!fromDate) return null;
+            const period = fromDate.substring(0, 7); // YYYY-MM
+            return doc(db, `artifacts/${appId}/users/${userId}/summaries/${selectedCompanyId}_${period}`);
+        }
+
+        function listenToSummary() {
+            if (unsubscribeSummary) unsubscribeSummary();
+            const summaryDocRef = getSummaryDocRef();
+            if (!summaryDocRef) {
+                summaryManualData = {};
+                updateSummaryView();
+                return;
+            };
+            
+            unsubscribeSummary = onSnapshot(summaryDocRef, (doc) => {
+                summaryManualData = doc.exists() ? doc.data() : {};
+                updateSummaryView();
+            });
+        }
+
+        function updateSummaryView() {
+            const salesData = filterByDate(allSalesData);
+            const purchasesData = filterByDate(allPurchasesData);
+            
+            const totalVentasExentas = salesData.reduce((sum, s) => sum + (parseFloat(s.ventasExentas) || 0), 0);
+            const totalVentasBase = salesData.reduce((sum, s) => sum + (parseFloat(s.baseImponible) || 0), 0);
+            const totalVentasDebito = salesData.reduce((sum, s) => sum + (parseFloat(s.impuesto) || 0), 0);
+            document.getElementById('s-ventasNoGravadas').value = totalVentasExentas.toFixed(2);
+            document.getElementById('s-ventasBase').value = totalVentasBase.toFixed(2);
+            document.getElementById('s-ventasDebito').value = totalVentasDebito.toFixed(2);
+            
+            const totalComprasNoGravadas = purchasesData.reduce((sum, p) => sum + (parseFloat(p.comprasNoGravadas) || 0), 0);
+            const totalComprasBase = purchasesData.reduce((sum, p) => sum + (parseFloat(p.baseImponible) || 0), 0);
+            const totalComprasCredito = purchasesData.reduce((sum, p) => sum + (parseFloat(p.impuestoIVA) || 0), 0);
+            document.getElementById('s-comprasNoGravadas').value = totalComprasNoGravadas.toFixed(2);
+            document.getElementById('s-comprasBase').value = totalComprasBase.toFixed(2);
+            document.getElementById('s-comprasCredito').value = totalComprasCredito.toFixed(2);
+            
+            const manualFields = ['s-ventasExportacion', 's-ventasDebitoAdicional', 's-ventasDebitoReducida', 's-comprasExportacion', 's-comprasCreditoAdicional', 's-comprasCreditoReducida', 's-creditosAnteriores', 's-retencionesPeriodo', 's-retencionesDescontadas'];
+            manualFields.forEach(id => {
+                const input = document.getElementById(id);
+                input.value = summaryManualData[id] || '0.00';
+            });
+
+            const debitoAdicional = parseFloat(document.getElementById('s-ventasDebitoAdicional').value) || 0;
+            const debitoReducida = parseFloat(document.getElementById('s-ventasDebitoReducida').value) || 0;
+            const totalDebitos = totalVentasDebito + debitoAdicional + debitoReducida;
+            document.getElementById('s-totalDebitos').value = totalDebitos.toFixed(2);
+
+            const creditoAdicional = parseFloat(document.getElementById('s-comprasCreditoAdicional').value) || 0;
+            const creditoReducida = parseFloat(document.getElementById('s-comprasCreditoReducida').value) || 0;
+            const totalCreditos = totalComprasCredito + creditoAdicional + creditoReducida;
+            document.getElementById('s-totalCreditos').value = totalCreditos.toFixed(2);
+
+            const creditosAnteriores = parseFloat(document.getElementById('s-creditosAnteriores').value) || 0;
+            const totalCreditosFiscales = totalCreditos + creditosAnteriores;
+            const cuotaTributaria = totalDebitos - totalCreditos;
+
+            document.getElementById('s-totalCuotaTributaria').value = cuotaTributaria.toFixed(2);
+            document.getElementById('s-totalCreditosFiscales').value = totalCreditosFiscales.toFixed(2);
+            
+            const impuestoAPagar = totalDebitos - totalCreditosFiscales;
+            document.getElementById('s-impuestoPagar').value = (impuestoAPagar > 0 ? impuestoAPagar : 0).toFixed(2);
+            document.getElementById('s-excedenteCredito').value = (impuestoAPagar < 0 ? -impuestoAPagar : 0).toFixed(2);
+
+            const retencionesPeriodo = parseFloat(document.getElementById('s-retencionesPeriodo').value) || 0;
+            const retencionesDescontadas = parseFloat(document.getElementById('s-retencionesDescontadas').value) || 0;
+            document.getElementById('s-saldoRetenciones').value = (retencionesPeriodo - retencionesDescontadas).toFixed(2);
+        }
+        
+        async function saveSummaryManualData() {
+            const summaryDocRef = getSummaryDocRef();
+            if (!summaryDocRef) return;
+            
+            const dataToSave = {};
+            dom.summaryForm.querySelectorAll('input:not(.readonly)').forEach(input => {
+                dataToSave[input.id] = input.value;
+            });
+
+            try {
+                await setDoc(summaryDocRef, dataToSave, { merge: true });
+            } catch (error) {
+                console.error("Error saving summary data:", error);
+                showAlert("No se pudo guardar el resumen.", "error");
+            }
+        }
+        dom.summaryForm.addEventListener('change', (e) => {
+            if (!e.target.classList.contains('readonly')) {
+                updateSummaryView();
+                saveSummaryManualData();
+            }
+        });
+
+
+        // --- MANEJO DE MODALES Y FORMULARIOS ---
+        function openModal(type, data = null) {
+            const modal = dom[`${type}Modal`];
+            const form = dom[`${type}Form`];
+            form.reset();
+            
+            let typeName;
+            switch(type) {
+                case 'sale': typeName = 'Venta'; break;
+                case 'purchase': typeName = 'Compra'; break;
+                case 'contact': typeName = 'Contacto'; break;
+                case 'concept': typeName = 'Concepto'; break;
+                case 'rate': typeName = 'Tasa'; break;
+                default: typeName = type.charAt(0).toUpperCase() + type.slice(1);
+            }
+            const modalTitleId = `modalTitle${typeName}`;
+            const titleElement = document.getElementById(modalTitleId);
+            if(titleElement) {
+                titleElement.textContent = data ? `Editar ${typeName}` : `Agregar ${typeName}`;
+            }
+
+            if (data) {
+                form.elements[`${type}Id`].value = data.id;
+                Object.keys(data).forEach(key => { 
+                    if(form.elements[key]) form.elements[key].value = data[key]; 
+                });
+            } else {
+                form.elements[`${type}Id`].value = '';
+            }
+
+            if (type === 'sale') {
+                dom.invoiceItemsTableBody.innerHTML = '';
+                if (data && data.items && Array.isArray(data.items)) {
+                    data.items.forEach(item => addItemRow(item));
+                } else {
+                    form.elements.fecha.valueAsDate = new Date();
+                    addItemRow();
+                }
+                findAndApplyRate(dom.saleForm);
+                calculateInvoiceTotals();
+            } else if (type === 'purchase') {
+                if (!data) form.elements.fecha.valueAsDate = new Date();
+                calculatePurchaseTaxes();
+            } else if (type === 'rate') {
+                if (!data) form.elements.fecha.valueAsDate = new Date();
+            }
+            
+            modal.classList.add('open');
+        }
+        
+        dom.addSaleBtn.addEventListener('click', () => { if (!selectedCompanyId) return showAlert("Seleccione una empresa primero.", "error"); openModal('sale'); });
+        dom.addPurchaseBtn.addEventListener('click', () => { if (!selectedCompanyId) return showAlert("Seleccione una empresa primero.", "error"); openModal('purchase'); });
+        dom.addContactBtn.addEventListener('click', () => { if (!selectedCompanyId) return showAlert("Seleccione una empresa primero.", "error"); openModal('contact'); });
+        dom.addConceptBtn.addEventListener('click', () => { if (!selectedCompanyId) return showAlert("Seleccione una empresa primero.", "error"); openModal('concept'); });
+        dom.addRateBtn.addEventListener('click', () => { if (!selectedCompanyId) return showAlert("Seleccione una empresa primero.", "error"); openModal('rate'); });
+        
+        document.getElementById('addContactFromSaleBtn').addEventListener('click', () => openModal('contact'));
+        document.getElementById('addContactFromPurchaseBtn').addEventListener('click', () => openModal('contact'));
+
+        document.body.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (button && button.dataset.action === 'close-modal') {
+                button.closest('.modal').classList.remove('open');
+            }
+        });
+
+        async function handleFormSubmit(e, type) {
+            e.preventDefault();
+            const form = e.target;
+            const id = form.elements[`${type}Id`].value;
+            const collectionRef = collection(db, `artifacts/${appId}/users/${userId}/${type}s`);
+            const formData = new FormData(form);
+            let data;
+
+            try {
+                if (type === 'sale') {
+                    calculateInvoiceTotals(); 
+                    
+                    const items = Array.from(dom.invoiceItemsTableBody.querySelectorAll('.item-row')).map(row => ({
+                        description: row.querySelector('[name="description"]').value,
+                        quantity: parseFloat(row.querySelector('[name="quantity"]').value) || 0,
+                        price: parseFloat(row.querySelector('[name="price"]').value) || 0,
+                        tax: parseFloat(row.querySelector('[name="tax"]').value),
+                    }));
+
+                    const existingDescriptions = new Set(allConceptsData.map(c => c.description.toLowerCase().trim()));
+                    const conceptsToCreate = new Map();
+
+                    items.forEach(item => {
+                        const description = item.description.trim();
+                        const lowerDesc = description.toLowerCase();
+                        if (description && !existingDescriptions.has(lowerDesc) && !conceptsToCreate.has(lowerDesc)) {
+                            conceptsToCreate.set(lowerDesc, {
+                                companyId: selectedCompanyId,
+                                description: description,
+                                price: item.price,
+                                tax: item.tax
+                            });
+                        }
+                    });
+                    
+                    const newConceptPromises = [];
+                    conceptsToCreate.forEach(conceptData => {
+                        newConceptPromises.push(addDoc(collection(db, `artifacts/${appId}/users/${userId}/concepts`), conceptData));
+                    });
+
+                    if (newConceptPromises.length > 0) {
+                        await Promise.all(newConceptPromises);
+                    }
+
+                    data = {
+                        companyId: selectedCompanyId,
+                        fecha: formData.get('fecha'),
+                        contactId: formData.get('contactId'),
+                        rif: formData.get('rif'),
+                        nroFactura: formData.get('nroFactura'),
+                        moneda: formData.get('moneda'),
+                        tasa: parseFloat(formData.get('tasa')) || 1,
+                        nroControl: formData.get('nroControl') || '',
+                        ivaRetenido: parseFloat(formData.get('ivaRetenido')) || 0,
+                        notaDebito: formData.get('notaDebito') || '',
+                        notaCredito: formData.get('notaCredito') || '',
+                        totalVentasConIVA: parseFloat(document.getElementById('hiddenTotalVentasConIVA').value) || 0,
+                        baseImponible: parseFloat(document.getElementById('hiddenBaseImponible').value) || 0,
+                        impuesto: parseFloat(document.getElementById('hiddenImpuesto').value) || 0,
+                        ventasExentas: parseFloat(document.getElementById('hiddenVentasExentas').value) || 0,
+                        items: items
+                    };
+                } else {
+                     data = { companyId: selectedCompanyId, ...Object.fromEntries(formData) };
+                     delete data[`${type}Id`];
+                }
+
+                if (type === 'sale' || type === 'purchase') {
+                    const contactId = formData.get('contactId');
+                    const selectedContact = allContactsData.find(c => c.id === contactId);
+                    data.nombre = selectedContact ? selectedContact.name : 'N/A';
+                }
+                
+                if (id) {
+                    await updateDoc(doc(collectionRef, id), data);
+                } else {
+                    await addDoc(collectionRef, data);
+                }
+                
+                let typeName = type.charAt(0).toUpperCase() + type.slice(1);
+                showAlert(`${typeName} ${id ? 'actualizada' : 'guardada'}.`, "success");
+                dom[`${type}Modal`].classList.remove('open');
+
+            } catch (error) {
+                showAlert("Error al guardar los datos.", "error");
+                console.error("Error in handleFormSubmit: ", error);
+            }
+        }
+        dom.saleForm.addEventListener('submit', (e) => handleFormSubmit(e, 'sale'));
+        dom.purchaseForm.addEventListener('submit', (e) => handleFormSubmit(e, 'purchase'));
+        dom.contactForm.addEventListener('submit', (e) => handleFormSubmit(e, 'contact'));
+        dom.conceptForm.addEventListener('submit', (e) => handleFormSubmit(e, 'concept'));
+        dom.rateForm.addEventListener('submit', (e) => handleFormSubmit(e, 'rate'));
+
+
+        async function handleTableClick(e, type, dataArray) {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const { action, id } = button.dataset;
+            if (action === `edit-${type}`) {
+                const item = dataArray.find(item => item.id === id);
+                if (item) openModal(type, item);
+            } else if (action === `delete-${type}`) {
+                if (await showConfirm(`¿Eliminar este registro?`)) {
+                    try {
+                        await deleteDoc(doc(db, `artifacts/${appId}/users/${userId}/${type}s`, id));
+                        showAlert(`Registro eliminado.`, "success");
+                    } catch (error) { showAlert("Error al eliminar.", "error"); }
+                }
+            } else if (action === 'download-invoice') {
+                downloadInvoicePdf(id);
+            }
+        }
+        dom.salesTableBody.addEventListener('click', (e) => handleTableClick(e, 'sale', allSalesData));
+        dom.purchasesTableBody.addEventListener('click', (e) => handleTableClick(e, 'purchase', allPurchasesData));
+        dom.contactsTableBody.addEventListener('click', (e) => handleTableClick(e, 'contact', allContactsData));
+        dom.conceptsTableBody.addEventListener('click', (e) => handleTableClick(e, 'concept', allConceptsData));
+        dom.ratesTableBody.addEventListener('click', (e) => handleTableClick(e, 'rate', allRatesData));
+
+
+        // --- LÓGICA DEL MODAL DE VENTAS (ITEMS) ---
+        function populateConceptDatalist() {
+            const datalist = document.getElementById('concept-list');
+            if (!datalist) return;
+            datalist.innerHTML = '';
+            allConceptsData.forEach(concept => {
+                datalist.innerHTML += `<option value="${concept.description}"></option>`;
+            });
+        }
+
+        function addItemRow(item = {}) {
+            const taxValue = item.tax !== undefined ? item.tax : 16;
+            const tr = document.createElement('tr');
+            tr.className = 'item-row';
+            tr.innerHTML = `
+                <td class="p-1">
+                    <input name="description" list="concept-list" class="form-input w-full text-sm" value="${item.description || ''}" required autocomplete="off">
+                </td>
+                <td class="p-1 w-20"><input type="number" name="quantity" class="form-input w-full text-sm" value="${item.quantity || 1}" step="any" required></td>
+                <td class="p-1 w-28"><input type="number" name="price" class="form-input w-full text-sm" value="${item.price || 0}" step="any" required></td>
+                <td class="p-1 w-24">
+                    <select name="tax" class="form-input w-full text-sm">
+                        <option value="16" ${taxValue == 16 ? 'selected' : ''}>16%</option>
+                        <option value="8" ${taxValue == 8 ? 'selected' : ''}>8%</option>
+                        <option value="31" ${taxValue == 31 ? 'selected' : ''}>31%</option>
+                        <option value="0" ${taxValue == 0 ? 'selected' : ''}>0%</option>
+                    </select>
+                </td>
+                <td class="p-1 w-28 text-right"><input type="text" name="itemTotal" class="form-input w-full text-sm text-right" readonly></td>
+                <td class="p-1 w-10 text-right">
+                    <button type="button" class="text-red-500 hover:text-red-400 font-bold" onclick="this.closest('tr').remove(); calculateInvoiceTotals();">&times;</button>
+                </td>
+            `;
+            
+            const conceptInput = tr.querySelector('[name="description"]');
+            conceptInput.addEventListener('input', (e) => {
+                const inputValue = e.target.value;
+                const concept = allConceptsData.find(c => c.description === inputValue);
+                if (concept) {
+                    const row = e.target.closest('.item-row');
+                    row.querySelector('[name="price"]').value = concept.price || 0;
+                    row.querySelector('[name="tax"]').value = concept.tax || 16;
+                    calculateInvoiceTotals();
+                }
+            });
+
+            dom.invoiceItemsTableBody.appendChild(tr);
+        }
+
+        function calculateInvoiceTotals() {
+            const form = dom.saleForm;
+            const exchangeRate = parseFloat(form.elements.tasa.value) || 1;
+            let baseImponibleTotal = 0;
+            let impuestoTotal = 0;
+            let ventasExentasTotal = 0;
+            const rows = dom.invoiceItemsTableBody.querySelectorAll('.item-row');
+            rows.forEach(row => {
+                const quantity = parseFloat(row.querySelector('[name="quantity"]').value) || 0;
+                const price = parseFloat(row.querySelector('[name="price"]').value) || 0;
+                const taxPercent = parseFloat(row.querySelector('[name="tax"]').value);
+
+                const convertedPrice = price * exchangeRate;
+                const itemSubtotal = quantity * convertedPrice;
+                
+                if (taxPercent === 0) {
+                    ventasExentasTotal += itemSubtotal;
+                    row.querySelector('[name="itemTotal"]').value = itemSubtotal.toFixed(2);
+                } else {
+                    baseImponibleTotal += itemSubtotal;
+                    const itemTax = itemSubtotal * (taxPercent / 100);
+                    impuestoTotal += itemTax;
+                    row.querySelector('[name="itemTotal"]').value = (itemSubtotal + itemTax).toFixed(2);
+                }
+            });
+            
+            const totalFactura = baseImponibleTotal + impuestoTotal + ventasExentasTotal;
+
+            document.getElementById('invoiceVentasExentas').value = ventasExentasTotal.toFixed(2);
+            document.getElementById('invoiceBaseImponible').value = baseImponibleTotal.toFixed(2);
+            document.getElementById('invoiceImpuestoTotal').value = impuestoTotal.toFixed(2);
+            document.getElementById('invoiceTotal').value = totalFactura.toFixed(2);
+
+            document.getElementById('hiddenTotalVentasConIVA').value = totalFactura.toFixed(2);
+            document.getElementById('hiddenBaseImponible').value = baseImponibleTotal.toFixed(2);
+            document.getElementById('hiddenImpuesto').value = impuestoTotal.toFixed(2);
+            document.getElementById('hiddenVentasExentas').value = ventasExentasTotal.toFixed(2);
+        }
+
+        dom.addItemBtn.addEventListener('click', () => addItemRow());
+        dom.saleForm.addEventListener('input', (e) => {
+            if (e.target.closest('.item-row') || e.target.name === 'tasa') {
+                calculateInvoiceTotals();
+            }
+        });
+        
+        dom.saleForm.addEventListener('change', (e) => {
+            if (e.target.name === 'fecha' || e.target.name === 'moneda') {
+                findAndApplyRate(dom.saleForm);
+            }
+        });
+
+        function calculatePurchaseTaxes() {
+            const total = parseFloat(document.getElementById('totalComprasConIVA').value) || 0;
+            const noGravadas = parseFloat(document.getElementById('purchaseForm').elements.comprasNoGravadas.value) || 0;
+            const totalGravable = total - noGravadas;
+            const alicuota = parseFloat(document.getElementById('alicuotaCompra').value) / 100 || 0.16;
+            const base = totalGravable / (1 + alicuota);
+            document.getElementById('baseImponibleCompra').value = base.toFixed(2);
+            document.getElementById('impuestoIVACompra').value = (totalGravable - base).toFixed(2);
+        }
+        dom.purchaseForm.addEventListener('input', (e) => {
+            if (['totalComprasConIVA', 'comprasNoGravadas'].includes(e.target.name)) calculatePurchaseTaxes();
+        });
+
+        // --- GESTIÓN DE CONTACTOS Y TASAS ---
+        function renderContactsTable() {
+            dom.contactsTableBody.innerHTML = allContactsData.length === 0 ? `<tr><td colspan="6" class="text-center py-10 opacity-70">No hay contactos guardados.</td></tr>` : allContactsData.map(c => `
+                <tr class="table-row-hover">
+                    <td class="px-6 py-4 text-sm">${c.name}</td>
+                    <td class="px-6 py-4 text-sm">${c.rif}</td>
+                    <td class="px-6 py-4 text-sm">${c.phone || 'N/A'}</td>
+                    <td class="px-6 py-4 text-sm">${c.address || 'N/A'}</td>
+                    <td class="px-6 py-4 text-sm">${{customer: 'Cliente', supplier: 'Proveedor', both: 'Ambos'}[c.type]}</td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <button class="font-semibold" style="color: var(--accent-color);" data-id="${c.id}" data-action="edit-contact">Editar</button>
+                        <button class="text-red-500 ml-4 font-semibold" data-id="${c.id}" data-action="delete-contact">Eliminar</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderConceptsTable() {
+            dom.conceptsTableBody.innerHTML = allConceptsData.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay conceptos guardados.</td></tr>` : allConceptsData.map(c => `
+                <tr class="table-row-hover">
+                    <td class="px-6 py-4 text-sm">${c.description}</td>
+                    <td class="px-6 py-4 text-sm">${c.price || 'N/A'}</td>
+                    <td class="px-6 py-4 text-sm">${c.tax}%</td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <button class="font-semibold" style="color: var(--accent-color);" data-id="${c.id}" data-action="edit-concept">Editar</button>
+                        <button class="text-red-500 ml-4 font-semibold" data-id="${c.id}" data-action="delete-concept">Eliminar</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderRatesTable() {
+            dom.ratesTableBody.innerHTML = allRatesData.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay tasas de cambio guardadas.</td></tr>` : allRatesData.map(r => `
+                <tr class="table-row-hover">
+                    <td class="px-6 py-4 text-sm">${formatDate(r.fecha)}</td>
+                    <td class="px-6 py-4 text-sm">${r.moneda}</td>
+                    <td class="px-6 py-4 text-sm">${parseFloat(r.tasa).toFixed(4)}</td>
+                    <td class="px-6 py-4 text-sm font-medium">
+                        <button class="font-semibold" style="color: var(--accent-color);" data-id="${r.id}" data-action="edit-rate">Editar</button>
+                        <button class="text-red-500 ml-4 font-semibold" data-id="${r.id}" data-action="delete-rate">Eliminar</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function findAndApplyRate(form) {
+            const fecha = form.elements.fecha.value;
+            const moneda = form.elements.moneda.value;
+            const tasaInput = form.elements.tasa;
+
+            if (!fecha || moneda === 'VES') {
+                tasaInput.value = '1.00';
+                calculateInvoiceTotals();
+                return;
+            }
+
+            const applicableRate = allRatesData
+                .find(rate => rate.moneda === moneda && rate.fecha <= fecha);
+
+            if (applicableRate) {
+                tasaInput.value = applicableRate.tasa;
+            } else {
+                tasaInput.value = '';
+                tasaInput.placeholder = 'No se encontró tasa';
+            }
+            
+            calculateInvoiceTotals();
+        }
+
+        function populateContactDropdowns() {
+            const saleSelect = dom.saleForm.querySelector('[name="contactId"]');
+            const purchaseSelect = dom.purchaseForm.querySelector('[name="contactId"]');
+            
+            saleSelect.innerHTML = '<option value="">Seleccione un cliente</option>';
+            purchaseSelect.innerHTML = '<option value="">Seleccione un proveedor</option>';
+
+            allContactsData.forEach(contact => {
+                const option = `<option value="${contact.id}">${contact.name}</option>`;
+                if (contact.type === 'customer' || contact.type === 'both') saleSelect.innerHTML += option;
+                if (contact.type === 'supplier' || contact.type === 'both') purchaseSelect.innerHTML += option;
+            });
+        }
+        
+        function handleContactSelection(form) {
+            const select = form.querySelector('[name="contactId"]');
+            const contactId = select.value;
+            const contact = allContactsData.find(c => c.id === contactId);
+            form.querySelector('[name="rif"]').value = contact ? contact.rif : '';
+        }
+        dom.saleForm.querySelector('[name="contactId"]').addEventListener('change', () => handleContactSelection(dom.saleForm));
+        dom.purchaseForm.querySelector('[name="contactId"]').addEventListener('change', () => handleContactSelection(dom.purchaseForm));
+
+        // --- CONFIGURACIÓN Y PERSISTENCIA ---
+        [dom.fechaDesde, dom.fechaHasta].forEach(el => el.addEventListener('change', () => { 
+            saveSettings(); 
+            listenToSummary();
+            renderAndSummarize();
+        }));
+        async function saveSettings() {
+            if (!settingsDocRef) return;
+            const settings = {
+                selectedCompanyId: selectedCompanyId,
+                fechaDesde: dom.fechaDesde.value,
+                fechaHasta: dom.fechaHasta.value,
+                theme: currentTheme
+            };
+            try { await setDoc(settingsDocRef, settings); } catch (error) { console.error("Error saving settings:", error); }
+        }
+        async function loadSettings() {
+            if (!settingsDocRef) return applyTheme('light'); // Default to light
+            try {
+                const docSnap = await getDoc(settingsDocRef);
+                const settings = docSnap.exists() ? docSnap.data() : {};
+                selectedCompanyId = settings.selectedCompanyId || null;
+                dom.fechaDesde.value = settings.fechaDesde || '';
+                dom.fechaHasta.value = settings.fechaHasta || '';
+                applyTheme(settings.theme || 'light'); // Load saved theme or default to light
+            } catch (error) { 
+                console.error("Error loading settings:", error); 
+                applyTheme('light'); 
+            }
+        }
+        
+        // --- CONSULTA DE PERÍODOS ANTERIORES ---
+        function populatePeriodSelectors() {
+            const allData = [...allSalesData, ...allPurchasesData];
+            const years = [...new Set(allData.map(item => item.fecha.substring(0, 4)))].sort((a,b) => b-a);
+            
+            dom.yearSelector.innerHTML = '<option value="">-- Año --</option>';
+            years.forEach(year => dom.yearSelector.innerHTML += `<option value="${year}">${year}</option>`);
+
+            const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            dom.monthSelector.innerHTML = '<option value="">-- Mes --</option>';
+            months.forEach((month, index) => dom.monthSelector.innerHTML += `<option value="${index + 1}">${month}</option>`);
+        }
+
+        function handlePeriodSelection() {
+            const year = dom.yearSelector.value;
+            const month = dom.monthSelector.value;
+
+            if (year && month) {
+                const startDate = new Date(year, month - 1, 1);
+                const endDate = new Date(year, month, 0);
+                dom.fechaDesde.value = startDate.toISOString().split('T')[0];
+                dom.fechaHasta.value = endDate.toISOString().split('T')[0];
+                dom.fechaDesde.dispatchEvent(new Event('change'));
+            }
+        }
+        dom.yearSelector.addEventListener('change', handlePeriodSelection);
+        dom.monthSelector.addEventListener('change', handlePeriodSelection);
+        
+        dom.viewAllBtn.addEventListener('click', () => {
+            dom.fechaDesde.value = '';
+            dom.fechaHasta.value = '';
+            dom.yearSelector.value = '';
+            dom.monthSelector.value = '';
+            dom.fechaDesde.dispatchEvent(new Event('change'));
+        });
+
+        // --- EXPORTAR A EXCEL ---
+        function exportToExcel(type) {
+            const companyName = document.getElementById('nombreEmpresa').value;
+            if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
+
+            const isSales = type === 'sales';
+            const dataArray = isSales ? filterByDate(allSalesData) : filterByDate(allPurchasesData);
+            if (dataArray.length === 0) return showAlert(`No hay ${isSales ? 'ventas' : 'compras'} para exportar en el período seleccionado.`, "error");
+
+            let aoa = [
+                [, "Nombre Empresa", companyName], [, "RIF", document.getElementById('rifEmpresa').value], [],
+                [, "Desde:", formatDate(dom.fechaDesde.value)],
+                [, "Hasta:", formatDate(dom.fechaHasta.value), , , , , , isSales ? "Libro de Ventas" : "Libro de Compras"], []
+            ];
+
+            if (isSales) {
+                aoa.push(["No.", "Fecha", "Nombre o Razon Social", "RIF / C.I.", "Nro. Factura", "No. Control", "No. de Nota de Debito", "N° de Nota de Credito", "Total Ventas con IVA", "Ventas Exentas", "Base Imponible", "Impuesto", "IVA Retenido por el Comprador"]);
+                dataArray.forEach((s, i) => aoa.push([ i + 1, formatDate(s.fecha), s.nombre, s.rif, s.nroFactura, s.nroControl || '', s.notaDebito || '', s.notaCredito || '', parseFloat(s.totalVentasConIVA), parseFloat(s.ventasExentas), parseFloat(s.baseImponible), parseFloat(s.impuesto), parseFloat(s.ivaRetenido) || 0 ]));
+                const summary = dataArray.reduce((acc, s) => ({ total: acc.total + (parseFloat(s.totalVentasConIVA) || 0), exentas: acc.exentas + (parseFloat(s.ventasExentas) || 0), base: acc.base + (parseFloat(s.baseImponible) || 0), impuesto: acc.impuesto + (parseFloat(s.impuesto) || 0), retenido: acc.retenido + (parseFloat(s.ivaRetenido) || 0) }), { total: 0, exentas: 0, base: 0, impuesto: 0, retenido: 0 });
+                aoa.push([, , , , , , , "TOTALES:", summary.total, summary.exentas, summary.base, summary.impuesto, summary.retenido]);
+            } else { // Purchases
+                aoa.push(["Fecha", "Nombres o Razón Social", "N° de RIF", "Número de Factura", "No. Control de Factura", "Total Compras con IVA", "Compras No Gravadas", "Base Imponible", "Alic. %", "Impuesto IVA", "IVA Retenido", "Nro. Comp. Retención"]);
+                dataArray.forEach((p, i) => aoa.push([ i + 1, formatDate(p.fecha), p.nombre, p.rif, p.nroFactura, p.nroControl || '', parseFloat(p.totalComprasConIVA), parseFloat(p.comprasNoGravadas), parseFloat(p.baseImponible), parseFloat(p.alicuota), parseFloat(p.impuestoIVA), parseFloat(p.ivaRetenido) || 0, p.comprobanteRetencion || '' ]));
+                const summary = dataArray.reduce((acc, p) => ({ total: acc.total + (parseFloat(p.totalComprasConIVA) || 0), noGravadas: acc.noGravadas + (parseFloat(p.comprasNoGravadas) || 0), base: acc.base + (parseFloat(p.baseImponible) || 0), credito: acc.credito + (parseFloat(p.impuestoIVA) || 0), retenido: acc.retenido + (parseFloat(p.ivaRetenido) || 0) }), { total: 0, noGravadas: 0, base: 0, credito: 0, retenido: 0 });
+                aoa.push([, , , , "TOTALES:", summary.total, summary.noGravadas, summary.base, , summary.credito, summary.retenido]);
+            }
+            
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, isSales ? "Ventas" : "Compras");
+            XLSX.writeFile(wb, `Libro_${isSales ? 'Ventas' : 'Compras'}_${companyName.replace(/\s/g, '_')}.xlsx`);
+        }
+        dom.exportSalesExcelBtn.addEventListener('click', () => exportToExcel('sales'));
+        dom.exportPurchasesExcelBtn.addEventListener('click', () => exportToExcel('purchases'));
+        
+        function exportSummaryToExcel() {
+            const companyName = document.getElementById('nombreEmpresa').value;
+            if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
+            const getValue = (id) => parseFloat(document.getElementById(id).value) || 0;
+            const aoa = [
+                [companyName], [document.getElementById('rifEmpresa').value], ["RESUMEN IVA - Período desde " + formatDate(dom.fechaDesde.value) + " hasta " + formatDate(dom.fechaHasta.value)], [], [],
+                ["DEBITOS FISCALES", "Base Imponible",, "Débito Fiscal"], ["Total Ventas Internas No Gravadas", getValue('s-ventasNoGravadas')], ["Total Ventas de Exportación", getValue('s-ventasExportacion')], ["Total Ventas Internas Gravadas por Alicuota General", getValue('s-ventasBase'),, getValue('s-ventasDebito')], ["Total Ventas Internas Gravadas por Alicuota General más Adicional",, , getValue('s-ventasDebitoAdicional')], ["Total Ventas Internas Gravadas por Alicuota Reducida",, , getValue('s-ventasDebitoReducida')], ["Total Ventas y Débitos Fiscales del Período",, , getValue('s-totalDebitos')], [],
+                ["CREDITOS FISCALES", "Base Imponible",, "Crédito Fiscal"], ["Total Compras Internas No Gravadas", getValue('s-comprasNoGravadas')], ["Total Compras de Exportación", getValue('s-comprasExportacion')], ["Total Compras Internas Gravadas por Alicuota General", getValue('s-comprasBase'),, getValue('s-comprasCredito')], ["Total Compras Internas Gravadas por Alicuota General más Adicional",, , getValue('s-comprasCreditoAdicional')], ["Total Compras Internas Gravadas por Alicuota Reducida",, , getValue('s-comprasCreditoReducida')], ["Total Compras y Créditos Fiscales del Período",, , getValue('s-totalCreditos')], [],
+                ["AUTOLIQUIDACION"], ["Total Cuota Tributaria del Período",, , getValue('s-totalCuotaTributaria')], ["Créditos Fiscales de Períodos Anteriores",, , getValue('s-creditosAnteriores')], ["Total Créditos Fiscales",, , getValue('s-totalCreditosFiscales')], ["Total a Pagar",, , getValue('s-impuestoPagar')], ["Excedente de Crédito Fiscal para el mes siguiente",, , getValue('s-excedenteCredito')],
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Resumen");
+            XLSX.writeFile(wb, `Resumen_IVA_${companyName.replace(/\s/g, '_')}.xlsx`);
+        }
+        dom.exportSummaryExcelBtn.addEventListener('click', exportSummaryToExcel);
+        
+        // --- DESCARGA DE PDF ---
+        const pdfHeaderStyles = { fillColor: [237, 233, 254], textColor: [46, 16, 101] };
+        const pdfTitleColor = [76, 29, 149];
+
+        dom.exportSalesPdfBtn.addEventListener('click', exportSalesPdf);
+        dom.exportPurchasesPdfBtn.addEventListener('click', exportPurchasesPdf);
+        dom.exportSummaryPdfBtn.addEventListener('click', exportSummaryPdf);
+
+        function downloadInvoicePdf(saleId) {
+            const sale = allSalesData.find(s => s.id === saleId);
+            const company = companiesData.find(c => c.id === selectedCompanyId);
+            const client = allContactsData.find(c => c.id === sale.contactId);
+
+            if (!sale || !company) { return showAlert("No se encontraron datos de la venta o empresa.", "error"); }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+            doc.setFontSize(16); doc.setFont(undefined, 'bold');
+            doc.text(company.name, 14, 20);
+            doc.setFontSize(10); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+            doc.text(`RIF: ${company.rif}`, 14, 26);
+            doc.text(company.address || 'Dirección no especificada', 14, 32);
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+            doc.setFontSize(14); doc.setFont(undefined, 'bold');
+            doc.text("FACTURA", pageWidth - 14, 20, { align: 'right' });
+            doc.setFontSize(10); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+            doc.text(`N°: ${sale.nroFactura}`, pageWidth - 14, 26, { align: 'right' });
+            if(sale.nroControl) doc.text(`N° Control: ${sale.nroControl}`, pageWidth - 14, 32, { align: 'right' });
+            doc.text(`Fecha: ${formatDate(sale.fecha)}`, pageWidth - 14, 38, { align: 'right' });
+
+            const clientBoxY = 45;
+            const clientBoxHeight = client?.address ? 28 : 20;
+            doc.rect(14, clientBoxY, pageWidth - 28, clientBoxHeight);
+            doc.setFont(undefined, 'bold'); doc.text("Cliente:", 20, clientBoxY + 6);
+            doc.setFont(undefined, 'normal'); doc.text(sale.nombre, 40, clientBoxY + 6);
+            doc.setFont(undefined, 'bold'); doc.text("RIF/C.I.:", 20, clientBoxY + 13);
+            doc.setFont(undefined, 'normal'); doc.text(sale.rif, 40, clientBoxY + 13);
+            if (client?.address) {
+                doc.setFont(undefined, 'bold'); doc.text("Dirección:", 20, clientBoxY + 20);
+                doc.setFont(undefined, 'normal');
+                const splitAddress = doc.splitTextToSize(client.address, 140);
+                doc.text(splitAddress, 40, clientBoxY + 20);
+            }
+
+            const head = [['Cant.', 'Descripción', 'Precio Unitario', 'Total']];
+            const body = sale.items.map(item => [ item.quantity, item.description, (item.price * sale.tasa).toFixed(2), (item.quantity * item.price * sale.tasa).toFixed(2) ]);
+
+            doc.autoTable({
+                head, body,
+                startY: clientBoxY + clientBoxHeight + 5,
+                theme: 'striped',
+                headStyles: pdfHeaderStyles,
+                styles: { fontSize: 10 },
+                didDrawPage: function(data) {
+                    const finalY = data.table.finalY;
+                    if (typeof finalY !== 'number') return;
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const totalSectionHeight = 35;
+
+                    let drawY = finalY;
+                    if (drawY + totalSectionHeight > pageHeight) {
+                        doc.addPage();
+                        drawY = 20;
+                    }
+                    
+                    const totalWidth = 60;
+                    const startX = pageWidth - totalWidth - 14;
+
+                    doc.setFontSize(10); doc.setFont(undefined, 'normal');
+                    doc.line(startX - 5, drawY + 8, pageWidth - 14, drawY + 8);
+                    doc.text("Sub-total:", startX, drawY + 14);
+                    doc.text((parseFloat(sale.baseImponible) + parseFloat(sale.ventasExentas)).toFixed(2), pageWidth - 14, drawY + 14, { align: 'right' });
+                    doc.text(`IVA (16%):`, startX, drawY + 20);
+                    doc.text(parseFloat(sale.impuesto).toFixed(2), pageWidth - 14, drawY + 20, { align: 'right' });
+                    doc.line(startX - 5, drawY + 23, pageWidth - 14, drawY + 23); 
+                    doc.setFont(undefined, 'bold');
+                    doc.text("Total:", startX, drawY + 28);
+                    doc.text(parseFloat(sale.totalVentasConIVA).toFixed(2), pageWidth - 14, drawY + 28, { align: 'right' });
+                }
+            });
+
+            doc.save(`Factura_${sale.nroFactura}.pdf`);
+        }
+        
+        function exportSalesPdf() {
+            const companyName = document.getElementById('nombreEmpresa').value;
+            const companyRif = document.getElementById('rifEmpresa').value;
+            if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
+            
+            const salesData = filterByDate(allSalesData);
+            if (salesData.length === 0) return showAlert("No hay ventas para exportar en el período seleccionado.", "error");
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape' });
+
+            doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+            doc.setFontSize(16); doc.setFont(undefined, 'bold');
+            doc.text("Libro de Ventas", doc.internal.pageSize.getWidth() / 2, 22, { align: 'center' });
+            
+            doc.setFontSize(12); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+            doc.text(companyName, 14, 15);
+            doc.text(`RIF: ${companyRif}`, 14, 22);
+            doc.text(`Desde: ${formatDate(dom.fechaDesde.value)} Hasta: ${formatDate(dom.fechaHasta.value)}`, 14, 29);
+            
+            const head = [["N°", "Fecha", "Nombre o Razon Social", "RIF/C.I.", "Nro Factura", "No. Control", "N° Nota Credito", "N° Nota Debito", "Total Ventas c/IVA", "Ventas Exentas", "Base Imponible", "%", "Impuesto", "IVA Retenido"]];
+            const body = salesData.map((s, i) => [
+                i + 1, formatDate(s.fecha), s.nombre, s.rif, s.nroFactura, s.nroControl || '', s.notaCredito || '', s.notaDebito || '',
+                parseFloat(s.totalVentasConIVA || 0).toFixed(2), parseFloat(s.ventasExentas || 0).toFixed(2), parseFloat(s.baseImponible || 0).toFixed(2),
+                `${parseFloat(s.baseImponible) > 0 ? '16' : '0'}%`, parseFloat(s.impuesto || 0).toFixed(2), parseFloat(s.ivaRetenido || 0).toFixed(2)
+            ]);
+
+            const summary = salesData.reduce((acc, s) => ({
+                total: acc.total + (parseFloat(s.totalVentasConIVA) || 0), exentas: acc.exentas + (parseFloat(s.ventasExentas) || 0),
+                base: acc.base + (parseFloat(s.baseImponible) || 0), impuesto: acc.impuesto + (parseFloat(s.impuesto) || 0),
+                retenido: acc.retenido + (parseFloat(s.ivaRetenido) || 0)
+            }), { total: 0, exentas: 0, base: 0, impuesto: 0, retenido: 0 });
+
+            body.push([
+                {content: 'TOTALES:', colSpan: 8, styles: { halign: 'right', fontStyle: 'bold' }},
+                {content: summary.total.toFixed(2), styles: { fontStyle: 'bold' }}, {content: summary.exentas.toFixed(2), styles: { fontStyle: 'bold' }},
+                {content: summary.base.toFixed(2), styles: { fontStyle: 'bold' }}, '', {content: summary.impuesto.toFixed(2), styles: { fontStyle: 'bold' }},
+                {content: summary.retenido.toFixed(2), styles: { fontStyle: 'bold' }}
+            ]);
+
+            doc.autoTable({ head, body, startY: 35, theme: 'grid', headStyles: { ...pdfHeaderStyles, fontSize: 7, cellPadding: 1 }, styles: { fontSize: 7, cellPadding: 1, overflow: 'linebreak' } });
+            
+            let finalY = doc.autoTable.previous.finalY;
+            if (finalY > 180) { doc.addPage(); finalY = 15; }
+
+            const summaryHead = [['Resumen de Ventas', 'Base Imponible', '% Alicuota', 'Debito Fiscal']];
+            const summaryBody = [
+                ['Total Ventas Exentas y/o sin derecho a Credito Fiscal', summary.exentas.toFixed(2), '', ''], ['Total Exportaciones', '0.00', '', ''],
+                ['Ventas Internas Solo Alicuota Gral', summary.base.toFixed(2), '16%', summary.impuesto.toFixed(2)],
+                ['Ventas Internas Afectas Alicuota Gral + Adicional', '0.00', '31%', '0.00'], ['Ventas Internas Alicuota Reducida', '0.00', '8%', '0.00'],
+                [{ content: 'Total', styles: { fontStyle: 'bold' } }, { content: (summary.exentas + summary.base).toFixed(2), styles: { fontStyle: 'bold' } }, '', { content: summary.impuesto.toFixed(2), styles: { fontStyle: 'bold' } }]
+            ];
+
+            doc.autoTable({ head: summaryHead, body: summaryBody, startY: finalY + 10, theme: 'grid', headStyles: pdfHeaderStyles });
+
+            doc.save(`Libro_Ventas_${companyName.replace(/\s/g, '_')}.pdf`);
+        }
+
+        function exportPurchasesPdf() {
+            const companyName = document.getElementById('nombreEmpresa').value;
+            const companyRif = document.getElementById('rifEmpresa').value;
+            if (!companyName || !dom.fechaDesde.value) return showAlert("Seleccione una empresa y un período para exportar.", "error");
+            
+            const fromDate = new Date(dom.fechaDesde.value + 'T00:00:00');
+            const firstDayOfMonth = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+
+            const previousPurchases = allPurchasesData.filter(p => new Date(p.fecha) < firstDayOfMonth);
+            const currentPurchases = filterByDate(allPurchasesData);
+
+            if (currentPurchases.length === 0 && previousPurchases.length === 0) return showAlert("No hay compras para exportar.", "error");
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape' });
+
+            doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+            doc.setFontSize(16); doc.setFont(undefined, 'bold');
+            doc.text("Libro de Compras", doc.internal.pageSize.getWidth() / 2, 22, { align: 'center' });
+            
+            doc.setFontSize(12); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+            doc.text(companyName, 14, 15);
+            doc.text(`RIF: ${companyRif}`, 14, 22);
+            doc.text(`Desde: ${formatDate(dom.fechaDesde.value)} Hasta: ${formatDate(dom.fechaHasta.value)}`, 14, 29);
+
+            const head = [["Fecha", "Nombre o Razón Social", "N° de RIF", "N° Factura", "No. Control", "Total Compras c/IVA", "Compras No Gravadas", "Base Imponible", "Alic. %", "Impuesto IVA"]];
+            let finalY = 35;
+
+            const calculateTotals = (data) => data.reduce((acc, p) => ({
+                total: acc.total + (parseFloat(p.totalComprasConIVA) || 0), noGravadas: acc.noGravadas + (parseFloat(p.comprasNoGravadas) || 0),
+                base: acc.base + (parseFloat(p.baseImponible) || 0), credito: acc.credito + (parseFloat(p.impuestoIVA) || 0),
+            }), { total: 0, noGravadas: 0, base: 0, credito: 0 });
+
+            if (previousPurchases.length > 0) {
+                doc.setFontSize(10); doc.setFont(undefined, 'bold');
+                doc.text("Compras de Meses Anteriores", 14, finalY); finalY += 5;
+                const prevBody = previousPurchases.map(p => [ formatDate(p.fecha), p.nombre, p.rif, p.nroFactura, p.nroControl || '', parseFloat(p.totalComprasConIVA).toFixed(2), parseFloat(p.comprasNoGravadas).toFixed(2), parseFloat(p.baseImponible).toFixed(2), `${p.alicuota}%`, parseFloat(p.impuestoIVA).toFixed(2) ]);
+                doc.autoTable({ head, body: prevBody, startY: finalY, theme: 'grid', headStyles: {...pdfHeaderStyles, fontSize: 8}, styles: { fontSize: 8, overflow: 'linebreak' } });
+                finalY = doc.autoTable.previous.finalY + 10;
+            }
+
+            if (currentPurchases.length > 0) {
+                if (finalY > 180) { doc.addPage(); finalY = 15; }
+                doc.setFontSize(10); doc.setFont(undefined, 'bold');
+                doc.text("Compras del Período", 14, finalY); finalY += 5;
+                const currentBody = currentPurchases.map(p => [ formatDate(p.fecha), p.nombre, p.rif, p.nroFactura, p.nroControl || '', parseFloat(p.totalComprasConIVA).toFixed(2), parseFloat(p.comprasNoGravadas).toFixed(2), parseFloat(p.baseImponible).toFixed(2), `${p.alicuota}%`, parseFloat(p.impuestoIVA).toFixed(2) ]);
+                doc.autoTable({ head, body: currentBody, startY: finalY, theme: 'grid', headStyles: {...pdfHeaderStyles, fontSize: 8}, styles: { fontSize: 8, overflow: 'linebreak' } });
+                finalY = doc.autoTable.previous.finalY;
+            }
+            
+            if (finalY > 160) { doc.addPage(); finalY = 15; }
+
+            const prevTotals = calculateTotals(previousPurchases);
+            const currentTotals = calculateTotals(currentPurchases);
+            const grandTotals = calculateTotals([...previousPurchases, ...currentPurchases]);
+
+            const summaryHead = [['Resumen de Compras', 'Base Imponible', '% Alicuota', 'Credito Fiscal']];
+            const summaryBody = [
+                ['Total Compras Exentas y/o sin derecho a Credito Fiscal', grandTotals.noGravadas.toFixed(2), '', ''],
+                ['Compras Internas Afectas Solo Alicuota Gral', grandTotals.base.toFixed(2), '16%', grandTotals.credito.toFixed(2)],
+                ['Compras Internas Afectas Alicuota Gral + Adicional', '0.00', '31%', '0.00'],
+                ['Compras Internas Afectas Alicuota Reducida', '0.00', '8%', '0.00'],
+            ];
+            
+            if(previousPurchases.length > 0) {
+                 summaryBody.push([{ content: 'Total Compras Meses Anteriores', styles: { fontStyle: 'bold' } },
+                    { content: (prevTotals.base + prevTotals.noGravadas).toFixed(2), styles: { fontStyle: 'bold' } }, '',
+                    { content: prevTotals.credito.toFixed(2), styles: { fontStyle: 'bold' } }
+                 ]);
+            }
+            summaryBody.push([{ content: `Total Compras ${formatDate(dom.fechaDesde.value).substring(3)}`, styles: { fontStyle: 'bold' } },
+                { content: (currentTotals.base + currentTotals.noGravadas).toFixed(2), styles: { fontStyle: 'bold' } }, '',
+                { content: currentTotals.credito.toFixed(2), styles: { fontStyle: 'bold' } }
+            ]);
+            summaryBody.push([{ content: 'TOTAL LIBRO DE COMPRAS', styles: { fontStyle: 'bold' } },
+                { content: (grandTotals.base + grandTotals.noGravadas).toFixed(2), styles: { fontStyle: 'bold' } }, '',
+                { content: grandTotals.credito.toFixed(2), styles: { fontStyle: 'bold' } }
+            ]);
+
+            doc.autoTable({ head: summaryHead, body: summaryBody, startY: finalY + 10, theme: 'grid', headStyles: pdfHeaderStyles });
+
+            doc.save(`Libro_Compras_${companyName.replace(/\s/g, '_')}.pdf`);
+        }
+
+        function exportSummaryPdf() {
+            const companyName = document.getElementById('nombreEmpresa').value;
+            const companyRif = document.getElementById('rifEmpresa').value;
+            if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const getValue = (id) => document.getElementById(id).value;
+            let y = 15;
+
+            doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+            doc.setFontSize(16); doc.setFont(undefined, 'bold');
+            doc.text("Resumen de Declaración IVA", doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+            y += 10;
+            doc.setFontSize(12); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+            doc.text(`${companyName} - RIF: ${companyRif}`, 14, y);
+            y += 7;
+            doc.text(`Período: ${formatDate(dom.fechaDesde.value)} a ${formatDate(dom.fechaHasta.value)}`, 14, y);
+            y += 10;
+
+            const drawSection = (title, data) => {
+                doc.setTextColor(pdfTitleColor[0], pdfTitleColor[1], pdfTitleColor[2]);
+                doc.setFontSize(12); doc.setFont(undefined, 'bold');
+                doc.text(title, 14, y); y += 7;
+                doc.setFontSize(10); doc.setFont(undefined, 'normal'); doc.setTextColor(0,0,0);
+                data.forEach(item => {
+                    doc.text(item.label, 20, y);
+                    doc.text(item.value, 180, y, { align: 'right' });
+                    y += 6;
+                });
+                y += 4;
+            };
+
+            drawSection("DEBITOS FISCALES", [
+                { label: "Total Ventas Internas No Gravadas:", value: getValue('s-ventasNoGravadas') },
+                { label: "Total Ventas de Exportación:", value: getValue('s-ventasExportacion') },
+                { label: "Base Imponible (Ventas Gravadas Alicuota General):", value: getValue('s-ventasBase') },
+                { label: "Débito Fiscal (Ventas Gravadas Alicuota General):", value: getValue('s-ventasDebito') },
+                { label: "Débito Fiscal (Alicuota General + Adicional):", value: getValue('s-ventasDebitoAdicional') },
+                { label: "Débito Fiscal (Alicuota Reducida):", value: getValue('s-ventasDebitoReducida') },
+                { label: "Total Débitos Fiscales:", value: getValue('s-totalDebitos') },
+            ]);
+
+            drawSection("CREDITOS FISCALES", [
+                 { label: "Total Compras Internas No Gravadas:", value: getValue('s-comprasNoGravadas') },
+                 { label: "Total Compras de Exportación:", value: getValue('s-comprasExportacion') },
+                 { label: "Base Imponible (Compras Gravadas Alicuota General):", value: getValue('s-comprasBase') },
+                 { label: "Crédito Fiscal (Compras Gravadas Alicuota General):", value: getValue('s-comprasCredito') },
+                 { label: "Crédito Fiscal (Alicuota General + Adicional):", value: getValue('s-comprasCreditoAdicional') },
+                 { label: "Crédito Fiscal (Alicuota Reducida):", value: getValue('s-comprasCreditoReducida') },
+                 { label: "Total Créditos Fiscales:", value: getValue('s-totalCreditos') },
+            ]);
+
+            drawSection("AUTOLIQUIDACIÓN", [
+                { label: "Total Cuota Tributaria:", value: getValue('s-totalCuotaTributaria') },
+                { label: "Créditos Fiscales Periodos Anteriores:", value: getValue('s-creditosAnteriores') },
+                { label: "Total Créditos Fiscales Deducibles:", value: getValue('s-totalCreditosFiscales') },
+                { label: "Impuesto a Pagar (IVA):", value: getValue('s-impuestoPagar') },
+                { label: "Excedente Crédito Fiscal:", value: getValue('s-excedenteCredito') },
+                { label: "Retenciones del Período:", value: getValue('s-retencionesPeriodo') },
+                { label: "Retenciones Soportadas y Descontadas:", value: getValue('s-retencionesDescontadas') },
+                { label: "Saldo Retenciones no Aplicado:", value: getValue('s-saldoRetenciones') },
+            ]);
+
+            doc.save(`Resumen_IVA_${companyName.replace(/\s/g, '_')}.pdf`);
+        }
+
+
+        // --- UTILIDADES ---
+        function formatDate(isoDate) {
+            if (!isoDate || typeof isoDate !== 'string') return '';
+            const [year, month, day] = isoDate.split('-');
+            return `${day}-${month}-${year}`;
+        }
+
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alert-container');
+            const div = document.createElement('div');
+            div.className = `p-4 mb-2 rounded-md text-white shadow-lg animate-pulse ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            div.textContent = message;
+            container.appendChild(div);
+            setTimeout(() => { div.style.transition = 'opacity 0.5s ease'; div.style.opacity = '0'; setTimeout(() => div.remove(), 500); }, 3000);
+        }
+        function showConfirm(message) {
+            return new Promise(resolve => {
+                const container = document.createElement('div');
+                container.className = 'modal open fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50';
+                container.innerHTML = `
+                    <div class="card p-6 rounded-lg shadow-xl">
+                        <p class="text-lg mb-4 text-inherit">${message}</p>
+                        <div class="flex justify-end space-x-4">
+                            <button class="btn btn-secondary" data-resolve="false">No</button>
+                            <button class="btn bg-red-600 text-white hover:bg-red-700" data-resolve="true">Sí</button>
+                        </div>
+                    </div>`;
+                container.addEventListener('click', (e) => {
+                    const button = e.target.closest('button');
+                    if (button && button.dataset.resolve) {
+                        resolve(button.dataset.resolve === 'true');
+                        container.remove();
+                    }
+                });
+                document.body.appendChild(container);
+            });
+        }
+        window.calculateInvoiceTotals = calculateInvoiceTotals;
+    </script>
+</body>
+</html>
+
