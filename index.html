@@ -148,8 +148,8 @@
                 <h1 class="text-3xl font-bold mb-1">Libro de Ventas y Compras</h1>
                 <p class="text-inherit opacity-80">Gestiona tus registros de ventas y compras.</p>
             </div>
-            <div class="flex items-center gap-2">
-                 <select id="companySelector" class="form-input block w-full md:w-64 rounded-md shadow-sm sm:text-sm">
+            <div class="flex flex-wrap items-center justify-end gap-2 w-full md:w-auto">
+                 <select id="companySelector" class="form-input block w-full sm:w-64">
                     <option value="">Seleccione una empresa...</option>
                 </select>
                 <button id="manageCompaniesBtn" class="btn btn-secondary">Gestionar</button>
@@ -387,263 +387,273 @@
     </div>
 
     <!-- MODALES -->
-    <div id="saleModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-4xl shadow-lg rounded-md card"><div class="mt-3">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleSale">Agregar Venta</h3>
-        <form id="saleForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <datalist id="concept-list"></datalist>
-            <input type="hidden" id="saleId" name="saleId">
-            <!-- Datos del Cliente y Factura -->
-            <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            <div class="flex items-end gap-2">
-                <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Cliente</label>
-                    <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="customer">
-                        <option value="">Seleccione un cliente</option>
-                    </select>
-                </div>
-                <button type="button" class="btn btn-secondary !p-2" id="addContactFromSaleBtn" title="Agregar Nuevo Contacto">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
-                </button>
-            </div>
-            <input type="hidden" name="nombre">
-            <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Nro. Factura</label>
-                    <input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Moneda</label>
-                    <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
-                        <option value="VES">Bs</option>
-                        <option value="USD">Dolares</option>
-                        <option value="EUR">Euros</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Tasa de Cambio</label>
-                    <input type="number" step="any" name="tasa" value="1" class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="1.00">
-                </div>
-            </div>
-            <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            <div><label class="block text-sm font-medium opacity-80">IVA Retenido</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            <div class="md:col-span-2 border-t pt-4 mt-2 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
-                <div><label class="block text-sm font-medium opacity-80">No. Nota de Débito</label><input type="text" name="notaDebito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">N° Nota de Crédito</label><input type="text" name="notaCredito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            </div>
-            
-            <!-- Items de la Factura -->
-            <div class="md:col-span-2 mt-4">
-                <h4 class="text-md font-medium text-inherit mb-2">Items de la Factura</h4>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead class="table-header">
-                            <tr>
-                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80 w-2/5">Descripción</th>
-                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Cant.</th>
-                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Precio</th>
-                                <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">IVA %</th>
-                                <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80">Total</th>
-                                <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="invoiceItemsTableBody">
-                        </tbody>
-                    </table>
-                </div>
-                <button type="button" id="addItemBtn" class="btn btn-secondary mt-2 !py-1 !px-3 !text-xs">Agregar Item</button>
-            </div>
+    <div id="saleModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-4xl shadow-lg rounded-md card">
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleSale">Agregar Venta</h3>
+                <form id="saleForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <datalist id="concept-list"></datalist>
+                    <input type="hidden" id="saleId" name="saleId">
+                    <!-- Datos del Cliente y Factura -->
+                    <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div class="flex items-end gap-2">
+                        <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Cliente</label>
+                            <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="customer">
+                                <option value="">Seleccione un cliente</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-secondary !p-2" id="addContactFromSaleBtn" title="Agregar Nuevo Contacto">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                    <input type="hidden" name="nombre">
+                    <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Nro. Factura</label>
+                            <input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Moneda</label>
+                            <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
+                                <option value="VES">Bs</option>
+                                <option value="USD">Dolares</option>
+                                <option value="EUR">Euros</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Tasa de Cambio</label>
+                            <input type="number" step="any" name="tasa" value="1" class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="1.00">
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">IVA Retenido</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div class="md:col-span-2 border-t pt-4 mt-2 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
+                        <div><label class="block text-sm font-medium opacity-80">No. Nota de Débito</label><input type="text" name="notaDebito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                        <div><label class="block text-sm font-medium opacity-80">N° Nota de Crédito</label><input type="text" name="notaCredito" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    </div>
+                    
+                    <!-- Items de la Factura -->
+                    <div class="md:col-span-2 mt-4">
+                        <h4 class="text-md font-medium text-inherit mb-2">Items de la Factura</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm">
+                                <thead class="table-header">
+                                    <tr>
+                                        <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80 w-2/5">Descripción</th>
+                                        <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Cant.</th>
+                                        <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">Precio</th>
+                                        <th class="p-2 text-left text-xs font-medium uppercase tracking-wider opacity-80">IVA %</th>
+                                        <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80">Total</th>
+                                        <th class="p-2 text-right text-xs font-medium uppercase tracking-wider opacity-80"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoiceItemsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" id="addItemBtn" class="btn btn-secondary mt-2 !py-1 !px-3 !text-xs">Agregar Item</button>
+                    </div>
 
-            <!-- Totales Calculados -->
-            <div class="md:col-span-2 mt-4 grid grid-cols-1 md:grid-cols-4 gap-4 border-t pt-4" style="border-color: var(--border-color);">
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Base Imponible</label>
-                    <input type="number" id="invoiceBaseImponible" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Ventas Exentas</label>
-                    <input type="number" id="invoiceVentasExentas" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Impuesto (IVA)</label>
-                    <input type="number" id="invoiceImpuestoTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80 font-bold">Total Factura</label>
-                    <input type="number" id="invoiceTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70 font-bold" readonly>
-                </div>
-            </div>
-             <input type="hidden" name="totalVentasConIVA" id="hiddenTotalVentasConIVA">
-             <input type="hidden" name="baseImponible" id="hiddenBaseImponible">
-             <input type="hidden" name="impuesto" id="hiddenImpuesto">
-             <input type="hidden" name="ventasExentas" id="hiddenVentasExentas">
+                    <!-- Totales Calculados -->
+                    <div class="md:col-span-2 mt-4 grid grid-cols-1 md:grid-cols-4 gap-4 border-t pt-4" style="border-color: var(--border-color);">
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Base Imponible</label>
+                            <input type="number" id="invoiceBaseImponible" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Ventas Exentas</label>
+                            <input type="number" id="invoiceVentasExentas" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Impuesto (IVA)</label>
+                            <input type="number" id="invoiceImpuestoTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80 font-bold">Total Factura</label>
+                            <input type="number" id="invoiceTotal" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70 font-bold" readonly>
+                        </div>
+                    </div>
+                     <input type="hidden" name="totalVentasConIVA" id="hiddenTotalVentasConIVA">
+                     <input type="hidden" name="baseImponible" id="hiddenBaseImponible">
+                     <input type="hidden" name="impuesto" id="hiddenImpuesto">
+                     <input type="hidden" name="ventasExentas" id="hiddenVentasExentas">
 
-            <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
-                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar</button>
+                    <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
+                        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
             </div>
-        </form>
-    </div></div></div>
+        </div>
+    </div>
 
-    <div id="purchaseModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-3xl shadow-lg rounded-md card"><div class="mt-3">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitlePurchase">Agregar Compra</h3>
-        <form id="purchaseForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <input type="hidden" id="purchaseId" name="purchaseId">
-             <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-             <div class="flex items-end gap-2">
-                <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Proveedor</label>
-                    <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="supplier">
-                        <option value="">Seleccione un proveedor</option>
-                    </select>
-                </div>
-                <button type="button" class="btn btn-secondary !p-2" id="addContactFromPurchaseBtn" title="Agregar Nuevo Contacto">
-                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
-                </button>
-             </div>
-             <input type="hidden" name="nombre">
-             <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
-             <div class="grid grid-cols-2 gap-4">
-                <div><label class="block text-sm font-medium opacity-80">Nro. Factura</label><input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Moneda</label>
-                    <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
-                        <option value="VES">Bs</option>
-                        <option value="USD">Dolares</option>
-                        <option value="EUR">Euros</option>
-                    </select>
-                </div>
-             </div>
-             <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-             <div><label class="block text-sm font-medium opacity-80">Total Compras con IVA</label><input type="number" step="0.01" name="totalComprasConIVA" id="totalComprasConIVA" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-             <div><label class="block text-sm font-medium opacity-80">Compras No Gravadas</label><input type="number" step="0.01" name="comprasNoGravadas" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-             <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div><label class="block text-sm font-medium opacity-80">% Alícuota IVA</label><input type="number" step="0.01" name="alicuota" id="alicuotaCompra" value="16" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
-                <div><label class="block text-sm font-medium opacity-80">Base Imponible</label><input type="number" step="0.01" name="baseImponible" id="baseImponibleCompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
-                <div><label class="block text-sm font-medium opacity-80">Crédito Fiscal (IVA)</label><input type="number" step="0.01" name="impuestoIVA" id="impuestoIVACompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+    <div id="purchaseModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-3xl shadow-lg rounded-md card">
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitlePurchase">Agregar Compra</h3>
+                <form id="purchaseForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <input type="hidden" id="purchaseId" name="purchaseId">
+                     <div><label class="block text-sm font-medium opacity-80">Fecha</label><input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                     <div class="flex items-end gap-2">
+                        <div class="flex-grow"><label class="block text-sm font-medium opacity-80">Proveedor</label>
+                            <select name="contactId" class="mt-1 block w-full rounded-md shadow-sm form-input" data-type="supplier">
+                                <option value="">Seleccione un proveedor</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-secondary !p-2" id="addContactFromPurchaseBtn" title="Agregar Nuevo Contacto">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+                        </button>
+                     </div>
+                     <input type="hidden" name="nombre">
+                     <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input" readonly></div>
+                     <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium opacity-80">Nro. Factura</label><input type="text" name="nroFactura" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                        <div>
+                            <label class="block text-sm font-medium opacity-80">Moneda</label>
+                            <select name="moneda" class="mt-1 block w-full rounded-md shadow-sm form-input">
+                                <option value="VES">Bs</option>
+                                <option value="USD">Dolares</option>
+                                <option value="EUR">Euros</option>
+                            </select>
+                        </div>
+                     </div>
+                     <div><label class="block text-sm font-medium opacity-80">No. Control</label><input type="text" name="nroControl" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                     <div><label class="block text-sm font-medium opacity-80">Total Compras con IVA</label><input type="number" step="0.01" name="totalComprasConIVA" id="totalComprasConIVA" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                     <div><label class="block text-sm font-medium opacity-80">Compras No Gravadas</label><input type="number" step="0.01" name="comprasNoGravadas" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                     <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div><label class="block text-sm font-medium opacity-80">% Alícuota IVA</label><input type="number" step="0.01" name="alicuota" id="alicuotaCompra" value="16" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+                        <div><label class="block text-sm font-medium opacity-80">Base Imponible</label><input type="number" step="0.01" name="baseImponible" id="baseImponibleCompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+                        <div><label class="block text-sm font-medium opacity-80">Crédito Fiscal (IVA)</label><input type="number" step="0.01" name="impuestoIVA" id="impuestoIVACompra" class="mt-1 block w-full rounded-md shadow-sm form-input opacity-70" readonly></div>
+                    </div>
+                    <div class="md:col-span-2 border-t pt-4 mt-4 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
+                        <div><label class="block text-sm font-medium opacity-80">IVA Retenido por Vendedor</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                        <div><label class="block text-sm font-medium opacity-80">Nro. Comprobante Ret.</label><input type="text" name="comprobanteRetencion" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    </div>
+                    <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
+                        <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
             </div>
-            <div class="md:col-span-2 border-t pt-4 mt-4 grid grid-cols-1 md:grid-cols-2 gap-4" style="border-color: var(--border-color);">
-                <div><label class="block text-sm font-medium opacity-80">IVA Retenido por Vendedor</label><input type="number" step="0.01" name="ivaRetenido" value="0" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">Nro. Comprobante Ret.</label><input type="text" name="comprobanteRetencion" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            </div>
-            <div class="md:col-span-2 flex items-center justify-end space-x-4 mt-4">
-                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar</button>
-            </div>
-        </form>
-    </div></div></div>
+        </div>
+    </div>
 
-    <div id="companyModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4">Gestionar Empresas</h3>
-        <form id="companyForm" class="mb-4">
-            <input type="hidden" id="companyId">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div><label class="block text-sm font-medium opacity-80">Nombre Empresa</label><input type="text" id="newCompanyName" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" id="newCompanyRif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div class="md:col-span-2"><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" id="newCompanyAddress" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-            </div>
-            <div class="flex justify-end gap-2 mt-4">
-                <button type="button" id="clearCompanyFormBtn" class="btn btn-secondary">Limpiar</button>
-                <button type="submit" class="btn btn-primary">Guardar Empresa</button>
-            </div>
-        </form>
-        <div id="companyList" class="space-y-2 max-h-60 overflow-y-auto"></div>
-        <div class="flex justify-end mt-4"><button type="button" id="closeCompanyModalBtn" class="btn btn-secondary">Cerrar</button></div>
-    </div></div>
+    <div id="companyModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+            <h3 class="text-lg leading-6 font-medium text-inherit mb-4">Gestionar Empresas</h3>
+            <form id="companyForm" class="mb-4">
+                <input type="hidden" id="companyId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium opacity-80">Nombre Empresa</label><input type="text" id="newCompanyName" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">RIF</label><input type="text" id="newCompanyRif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div class="md:col-span-2"><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" id="newCompanyAddress" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                </div>
+                <div class="flex justify-end gap-2 mt-4">
+                    <button type="button" id="clearCompanyFormBtn" class="btn btn-secondary">Limpiar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Empresa</button>
+                </div>
+            </form>
+            <div id="companyList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <div class="flex justify-end mt-4"><button type="button" id="closeCompanyModalBtn" class="btn btn-secondary">Cerrar</button></div>
+        </div>
+    </div>
 
-    <div id="contactModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleContact">Agregar Contacto</h3>
-        <form id="contactForm">
-            <input type="hidden" id="contactId" name="contactId">
-            <div class="space-y-4">
-                <div><label class="block text-sm font-medium opacity-80">Nombre</label><input type="text" name="name" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">Teléfono</label><input type="tel" name="phone" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" name="address" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">Tipo de Contacto</label>
-                    <select name="type" required class="mt-1 block w-full rounded-md shadow-sm form-input">
-                        <option value="customer">Cliente</option>
-                        <option value="supplier">Proveedor</option>
-                        <option value="both">Ambos</option>
-                    </select>
+    <div id="contactModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+            <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleContact">Agregar Contacto</h3>
+            <form id="contactForm">
+                <input type="hidden" id="contactId" name="contactId">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium opacity-80">Nombre</label><input type="text" name="name" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">RIF / C.I.</label><input type="text" name="rif" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">Teléfono</label><input type="tel" name="phone" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">Dirección</label><input type="text" name="address" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">Tipo de Contacto</label>
+                        <select name="type" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                            <option value="customer">Cliente</option>
+                            <option value="supplier">Proveedor</option>
+                            <option value="both">Ambos</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Contacto</button>
-            </div>
-        </form>
-    </div></div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Contacto</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <div id="conceptModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleConcept">Agregar Concepto</h3>
-        <form id="conceptForm">
-            <input type="hidden" id="conceptId" name="conceptId">
-            <div class="space-y-4">
-                <div><label class="block text-sm font-medium opacity-80">Descripción</label><input type="text" name="description" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">Precio Sugerido</label><input type="number" step="any" name="price" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
-                <div><label class="block text-sm font-medium opacity-80">IVA % Sugerido</label>
-                    <select name="tax" required class="mt-1 block w-full rounded-md shadow-sm form-input">
-                        <option value="16">16%</option>
-                        <option value="8">8%</option>
-                        <option value="31">31%</option>
-                        <option value="0">0%</option>
-                    </select>
+    <div id="conceptModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+            <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleConcept">Agregar Concepto</h3>
+            <form id="conceptForm">
+                <input type="hidden" id="conceptId" name="conceptId">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium opacity-80">Descripción</label><input type="text" name="description" required class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">Precio Sugerido</label><input type="number" step="any" name="price" class="mt-1 block w-full rounded-md shadow-sm form-input"></div>
+                    <div><label class="block text-sm font-medium opacity-80">IVA % Sugerido</label>
+                        <select name="tax" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                            <option value="16">16%</option>
+                            <option value="8">8%</option>
+                            <option value="31">31%</option>
+                            <option value="0">0%</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Concepto</button>
-            </div>
-        </form>
-    </div></div>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Concepto</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <div id="rateModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center"><div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
-        <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleRate">Agregar Tasa de Cambio</h3>
-        <form id="rateForm">
-            <input type="hidden" id="rateId" name="rateId">
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Fecha</label>
-                    <input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+    <div id="rateModal" class="modal fixed inset-0 bg-black bg-opacity-70 overflow-y-auto h-full w-full items-center justify-center p-4">
+        <div class="relative mx-auto p-5 w-full max-w-lg shadow-lg rounded-md card">
+            <h3 class="text-lg leading-6 font-medium text-inherit mb-4" id="modalTitleRate">Agregar Tasa de Cambio</h3>
+            <form id="rateForm">
+                <input type="hidden" id="rateId" name="rateId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium opacity-80">Fecha</label>
+                        <input type="date" name="fecha" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium opacity-80">Moneda</label>
+                        <select name="moneda" required class="mt-1 block w-full rounded-md shadow-sm form-input">
+                            <option value="USD">Dolares (USD)</option>
+                            <option value="EUR">Euros (EUR)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium opacity-80">Tasa de Conversión (a Bs)</label>
+                        <input type="number" step="any" name="tasa" required class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="Ej: 36.50">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Moneda</label>
-                    <select name="moneda" required class="mt-1 block w-full rounded-md shadow-sm form-input">
-                        <option value="USD">Dolares (USD)</option>
-                        <option value="EUR">Euros (EUR)</option>
-                    </select>
+                <div class="flex justify-end gap-2 mt-6">
+                    <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Tasa</button>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium opacity-80">Tasa de Conversión (a Bs)</label>
-                    <input type="number" step="any" name="tasa" required class="mt-1 block w-full rounded-md shadow-sm form-input" placeholder="Ej: 36.50">
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" class="btn btn-secondary" data-action="close-modal">Cancelar</button>
-                <button type="submit" class="btn btn-primary">Guardar Tasa</button>
-            </div>
-        </form>
-    </div></div>
+            </form>
+        </div>
+    </div>
 
     <div id="alert-container" class="fixed top-5 right-5 z-50"></div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, onSnapshot, updateDoc, deleteDoc, setDoc, getDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-books-app-pro';
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
+    <script>
+        // --- INICIO: LÓGICA DE LA APLICACIÓN ---
         
         // jsPDF setup
         window.jspdf.jsPDF.autoTable = window.jspdf.autoTable;
 
-        let userId, companiesCollectionRef, settingsDocRef, unsubscribeSales, unsubscribePurchases, unsubscribeCompanies, unsubscribeSummary, unsubscribeContacts, unsubscribeRates, unsubscribeConcepts;
-        let allSalesData = [], allPurchasesData = [], companiesData = [], summaryManualData = {}, allContactsData = [], allRatesData = [], allConceptsData = [];
+        let companiesData = [], allSalesData = [], allPurchasesData = [], allContactsData = [], allConceptsData = [], allRatesData = [], summaryManualData = {};
         let selectedCompanyId = null, currentTheme = 'light', currentView = 'sales';
         
+        const DB_KEY = 'lcvProDatabase';
+        const SETTINGS_KEY = 'lcvProSettings';
+
         const dom = {
             companySelector: document.getElementById('companySelector'),
             manageCompaniesBtn: document.getElementById('manageCompaniesBtn'),
@@ -702,19 +712,12 @@
         const moonIcon = `<svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>`;
 
         // --- INICIALIZACIÓN ---
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                userId = user.uid;
-                companiesCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/companies`);
-                settingsDocRef = doc(db, `artifacts/${appId}/users/${userId}/settings/appState`);
-                await loadSettings();
-                listenToCompanies();
-            } else {
-                try {
-                    if (typeof __initial_auth_token !== 'undefined') await signInWithCustomToken(auth, __initial_auth_token);
-                    else await signInAnonymously(auth);
-                } catch (error) { showAlert("Error de autenticación.", "error"); }
-            }
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadAllData();
+            renderCompanySelector();
+            renderCompanyList();
+            selectCompany(selectedCompanyId); // Esto renderiza los datos de la compañía seleccionada (o ninguno)
         });
 
         // --- UI Y GESTIÓN DE TEMA ---
@@ -735,7 +738,6 @@
             });
         }
 
-
         dom.themeToggleBtn.addEventListener('click', () => { applyTheme(currentTheme === 'light' ? 'dark' : 'light'); saveSettings(); });
         dom.tabSales.addEventListener('click', () => switchView('sales'));
         dom.tabPurchases.addEventListener('click', () => switchView('purchases'));
@@ -745,23 +747,6 @@
         dom.tabSummary.addEventListener('click', () => switchView('summary'));
 
         // --- GESTIÓN DE EMPRESAS ---
-        function listenToCompanies() {
-            if (unsubscribeCompanies) unsubscribeCompanies();
-            unsubscribeCompanies = onSnapshot(companiesCollectionRef, (snapshot) => {
-                companiesData = snapshot.docs
-                    .map(doc => ({ id: doc.id, ...doc.data() }))
-                    .filter(c => c.name && c.rif); 
-                renderCompanySelector();
-                renderCompanyList();
-                if (selectedCompanyId && !companiesData.some(c => c.id === selectedCompanyId)) {
-                     selectCompany(null);
-                } else if (selectedCompanyId) {
-                    selectCompany(selectedCompanyId);
-                }
-            }, (error) => {
-                 showAlert("No se pudieron cargar los datos de las empresas.", "error");
-            });
-        }
         function renderCompanySelector() {
             dom.companySelector.innerHTML = '<option value="">Seleccione una empresa...</option>';
             companiesData.forEach(c => dom.companySelector.innerHTML += `<option value="${c.id}">${c.name}</option>`);
@@ -781,21 +766,16 @@
                     </div>
                 </div>`).join('');
         }
-        async function selectCompany(companyId) {
+        function selectCompany(companyId) {
             selectedCompanyId = companyId;
             const company = companiesData.find(c => c.id === companyId);
             document.getElementById('nombreEmpresa').value = company?.name || '';
             document.getElementById('rifEmpresa').value = company?.rif || '';
-            await saveSettings();
-            listenToSales();
-            listenToPurchases();
-            listenToContacts();
-            listenToConcepts();
-            listenToRates();
-            listenToSummary();
+            saveSettings();
+            renderAndSummarize();
         }
         dom.companySelector.addEventListener('change', () => selectCompany(dom.companySelector.value || null));
-        dom.companyForm.addEventListener('submit', async (e) => {
+        dom.companyForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const id = document.getElementById('companyId').value;
             const data = { 
@@ -803,11 +783,19 @@
                 rif: document.getElementById('newCompanyRif').value,
                 address: document.getElementById('newCompanyAddress').value 
             };
-            try {
-                if (id) await updateDoc(doc(companiesCollectionRef, id), data); else await addDoc(companiesCollectionRef, data);
-                showAlert(`Empresa ${id ? 'actualizada' : 'guardada'}.`, "success");
-                dom.companyForm.reset(); document.getElementById('companyId').value = '';
-            } catch (error) { showAlert("Error al guardar la empresa.", "error"); }
+            
+            if (id) {
+                const index = companiesData.findIndex(c => c.id === id);
+                if (index !== -1) companiesData[index] = { ...companiesData[index], ...data, id: id };
+            } else {
+                data.id = crypto.randomUUID();
+                companiesData.push(data);
+            }
+            saveAllData();
+            renderCompanySelector();
+            renderCompanyList();
+            showAlert(`Empresa ${id ? 'actualizada' : 'guardada'}.`, "success");
+            dom.companyForm.reset(); document.getElementById('companyId').value = '';
         });
         document.getElementById('companyList').addEventListener('click', async (e) => {
             const { action, id } = e.target.dataset;
@@ -818,8 +806,26 @@
                 document.getElementById('newCompanyRif').value = company.rif;
                 document.getElementById('newCompanyAddress').value = company.address || '';
             } else if (action === 'delete-company' && await showConfirm("¿Eliminar esta empresa y todos sus registros?")) {
-                try { await deleteDoc(doc(companiesCollectionRef, id)); showAlert("Empresa eliminada.", "success"); } 
-                catch (error) { showAlert("Error al eliminar.", "error"); }
+                companiesData = companiesData.filter(c => c.id !== id);
+                allSalesData = allSalesData.filter(s => s.companyId !== id);
+                allPurchasesData = allPurchasesData.filter(p => p.companyId !== id);
+                allContactsData = allContactsData.filter(c => c.companyId !== id);
+                allConceptsData = allConceptsData.filter(c => c.companyId !== id);
+                allRatesData = allRatesData.filter(r => r.companyId !== id);
+                
+                // Also delete summary data for this company
+                Object.keys(summaryManualData).forEach(key => {
+                    if (key.startsWith(id + "_")) {
+                        delete summaryManualData[key];
+                    }
+                });
+
+                saveAllData();
+                renderCompanySelector();
+                renderCompanyList();
+                if (selectedCompanyId === id) selectCompany(null);
+                
+                showAlert("Empresa eliminada.", "success");
             }
         });
         dom.manageCompaniesBtn.addEventListener('click', () => dom.companyModal.classList.add('open'));
@@ -850,71 +856,13 @@
             renderRatesTable();
             updateSummaryView();
             populatePeriodSelectors();
+            populateContactDropdowns();
+            populateConceptDatalist();
         }
-
-        function createDataListener(type, tableBody) {
-            const collectionName = `${type}s`;
-            return () => {
-                if (type === 'sale' && unsubscribeSales) unsubscribeSales();
-                if (type === 'purchase' && unsubscribePurchases) unsubscribePurchases();
-                if (type === 'contact' && unsubscribeContacts) unsubscribeContacts();
-                if (type === 'concept' && unsubscribeConcepts) unsubscribeConcepts();
-                if (type === 'rate' && unsubscribeRates) unsubscribeRates();
-                
-                if (!userId) return;
-
-                if (!selectedCompanyId) {
-                    tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Seleccione una empresa para ver los registros.</td></tr>`;
-                    if (type === 'sale') allSalesData = []; 
-                    else if (type === 'purchase') allPurchasesData = [];
-                    else if (type === 'contact') allContactsData = [];
-                    else if (type === 'concept') allConceptsData = [];
-                    else if (type === 'rate') allRatesData = [];
-                    renderAndSummarize();
-                    return;
-                }
-                
-                tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Cargando...</td></tr>`;
-                const collectionRef = collection(db, `artifacts/${appId}/users/${userId}/${collectionName}`);
-                const q = query(collectionRef, where("companyId", "==", selectedCompanyId));
-                const unsubscribe = onSnapshot(q, (snapshot) => {
-                    const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-                    if (type === 'sale') allSalesData = data.sort((a, b) => new Date(a.fecha) - new Date(b.fecha)); 
-                    else if (type === 'purchase') allPurchasesData = data.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
-                    else if (type === 'contact') {
-                        allContactsData = data.sort((a, b) => a.name.localeCompare(b.name));
-                        populateContactDropdowns();
-                    } else if (type === 'concept') {
-                        allConceptsData = data.sort((a, b) => a.description.localeCompare(b.description));
-                        populateConceptDatalist();
-                    }
-                    else if (type === 'rate') {
-                        allRatesData = data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-                    }
-                    renderAndSummarize();
-                }, (error) => {
-                    console.error(`Error loading ${collectionName}:`, error);
-                    showAlert(`No se pudieron cargar los datos de ${collectionName}.`, "error");
-                    tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-10 opacity-70">Error al cargar datos. Verifique los permisos de Firestore.</td></tr>`;
-                });
-
-                if (type === 'sale') unsubscribeSales = unsubscribe; 
-                else if (type === 'purchase') unsubscribePurchases = unsubscribe;
-                else if (type === 'contact') unsubscribeContacts = unsubscribe;
-                else if (type === 'concept') unsubscribeConcepts = unsubscribe;
-                else if (type === 'rate') unsubscribeRates = unsubscribe;
-            };
-        }
-
-        const listenToSales = createDataListener('sale', dom.salesTableBody);
-        const listenToPurchases = createDataListener('purchase', dom.purchasesTableBody);
-        const listenToContacts = createDataListener('contact', dom.contactsTableBody);
-        const listenToConcepts = createDataListener('concept', dom.conceptsTableBody);
-        const listenToRates = createDataListener('rate', dom.ratesTableBody);
 
         function renderSalesTable() {
-            const salesData = filterByDate(allSalesData);
+            const companySales = allSalesData.filter(s => s.companyId === selectedCompanyId);
+            const salesData = filterByDate(companySales);
             dom.salesTableBody.innerHTML = salesData.length === 0 ? `<tr><td colspan="10" class="text-center py-10 opacity-70">No hay ventas en el período seleccionado.</td></tr>` : salesData.map((s, i) => `
                 <tr class="table-row-hover">
                     <td class="px-6 py-4 text-sm font-medium">${i + 1}</td><td class="px-6 py-4 text-sm">${formatDate(s.fecha)}</td><td class="px-6 py-4 text-sm">${s.nombre}</td><td class="px-6 py-4 text-sm">${s.rif}</td><td class="px-6 py-4 text-sm">${s.nroFactura}</td><td class="px-6 py-4 text-sm">${s.moneda || 'VES'}</td>
@@ -927,7 +875,8 @@
                 </tr>`).join('');
         }
         function updateSalesSummary() {
-            const salesData = filterByDate(allSalesData);
+            const companySales = allSalesData.filter(s => s.companyId === selectedCompanyId);
+            const salesData = filterByDate(companySales);
             const totals = salesData.reduce((acc, s) => ({
                 total: acc.total + (parseFloat(s.totalVentasConIVA) || 0), exentas: acc.exentas + (parseFloat(s.ventasExentas) || 0),
                 base: acc.base + (parseFloat(s.baseImponible) || 0), impuesto: acc.impuesto + (parseFloat(s.impuesto) || 0)
@@ -939,7 +888,8 @@
         }
         
         function renderPurchasesTable() {
-            const purchasesData = filterByDate(allPurchasesData);
+            const companyPurchases = allPurchasesData.filter(p => p.companyId === selectedCompanyId);
+            const purchasesData = filterByDate(companyPurchases);
             dom.purchasesTableBody.innerHTML = purchasesData.length === 0 ? `<tr><td colspan="10" class="text-center py-10 opacity-70">No hay compras en el período seleccionado.</td></tr>` : purchasesData.map((p, i) => `
                 <tr class="table-row-hover">
                     <td class="px-6 py-4 text-sm font-medium">${i + 1}</td><td class="px-6 py-4 text-sm">${formatDate(p.fecha)}</td><td class="px-6 py-4 text-sm">${p.nombre}</td><td class="px-6 py-4 text-sm">${p.rif}</td><td class="px-6 py-4 text-sm">${p.nroFactura}</td><td class="px-6 py-4 text-sm">${p.moneda || 'VES'}</td>
@@ -948,7 +898,8 @@
                 </tr>`).join('');
         }
         function updatePurchasesSummary() {
-            const purchasesData = filterByDate(allPurchasesData);
+            const companyPurchases = allPurchasesData.filter(p => p.companyId === selectedCompanyId);
+            const purchasesData = filterByDate(companyPurchases);
             const totals = purchasesData.reduce((acc, p) => ({
                 total: acc.total + (parseFloat(p.totalComprasConIVA) || 0), noGravadas: acc.noGravadas + (parseFloat(p.comprasNoGravadas) || 0),
                 base: acc.base + (parseFloat(p.baseImponible) || 0), credito: acc.credito + (parseFloat(p.impuestoIVA) || 0)
@@ -960,32 +911,17 @@
         }
 
         // --- LÓGICA DE LA VISTA DE RESUMEN ---
-        function getSummaryDocRef() {
-            if (!selectedCompanyId || !userId) return null;
-            const fromDate = dom.fechaDesde.value;
-            if (!fromDate) return null;
-            const period = fromDate.substring(0, 7); // YYYY-MM
-            return doc(db, `artifacts/${appId}/users/${userId}/summaries/${selectedCompanyId}_${period}`);
-        }
-
-        function listenToSummary() {
-            if (unsubscribeSummary) unsubscribeSummary();
-            const summaryDocRef = getSummaryDocRef();
-            if (!summaryDocRef) {
-                summaryManualData = {};
-                updateSummaryView();
-                return;
-            };
-            
-            unsubscribeSummary = onSnapshot(summaryDocRef, (doc) => {
-                summaryManualData = doc.exists() ? doc.data() : {};
-                updateSummaryView();
-            });
+        function getSummaryPeriodKey() {
+            if (!selectedCompanyId || !dom.fechaDesde.value) return null;
+            const period = dom.fechaDesde.value.substring(0, 7); // YYYY-MM
+            return `${selectedCompanyId}_${period}`;
         }
 
         function updateSummaryView() {
-            const salesData = filterByDate(allSalesData);
-            const purchasesData = filterByDate(allPurchasesData);
+            const companySales = allSalesData.filter(s => s.companyId === selectedCompanyId);
+            const salesData = filterByDate(companySales);
+            const companyPurchases = allPurchasesData.filter(p => p.companyId === selectedCompanyId);
+            const purchasesData = filterByDate(companyPurchases);
             
             const totalVentasExentas = salesData.reduce((sum, s) => sum + (parseFloat(s.ventasExentas) || 0), 0);
             const totalVentasBase = salesData.reduce((sum, s) => sum + (parseFloat(s.baseImponible) || 0), 0);
@@ -1001,10 +937,13 @@
             document.getElementById('s-comprasBase').value = totalComprasBase.toFixed(2);
             document.getElementById('s-comprasCredito').value = totalComprasCredito.toFixed(2);
             
+            const periodKey = getSummaryPeriodKey();
+            const currentPeriodData = (periodKey && summaryManualData[periodKey]) ? summaryManualData[periodKey] : {};
+            
             const manualFields = ['s-ventasExportacion', 's-ventasDebitoAdicional', 's-ventasDebitoReducida', 's-comprasExportacion', 's-comprasCreditoAdicional', 's-comprasCreditoReducida', 's-creditosAnteriores', 's-retencionesPeriodo', 's-retencionesDescontadas'];
             manualFields.forEach(id => {
                 const input = document.getElementById(id);
-                input.value = summaryManualData[id] || '0.00';
+                input.value = currentPeriodData[id] || '0.00';
             });
 
             const debitoAdicional = parseFloat(document.getElementById('s-ventasDebitoAdicional').value) || 0;
@@ -1033,21 +972,19 @@
             document.getElementById('s-saldoRetenciones').value = (retencionesPeriodo - retencionesDescontadas).toFixed(2);
         }
         
-        async function saveSummaryManualData() {
-            const summaryDocRef = getSummaryDocRef();
-            if (!summaryDocRef) return;
+        function saveSummaryManualData() {
+            const periodKey = getSummaryPeriodKey();
+            if (!periodKey) return;
             
-            const dataToSave = {};
-            dom.summaryForm.querySelectorAll('input:not(.readonly)').forEach(input => {
-                dataToSave[input.id] = input.value;
-            });
-
-            try {
-                await setDoc(summaryDocRef, dataToSave, { merge: true });
-            } catch (error) {
-                console.error("Error saving summary data:", error);
-                showAlert("No se pudo guardar el resumen.", "error");
+            if (!summaryManualData[periodKey]) {
+                summaryManualData[periodKey] = {};
             }
+            
+            dom.summaryForm.querySelectorAll('input:not(.readonly)').forEach(input => {
+                summaryManualData[periodKey][input.id] = input.value;
+            });
+            
+            saveAllData(); // This will save the updated summaryManualData object
         }
         dom.summaryForm.addEventListener('change', (e) => {
             if (!e.target.classList.contains('readonly')) {
@@ -1127,9 +1064,9 @@
             e.preventDefault();
             const form = e.target;
             const id = form.elements[`${type}Id`].value;
-            const collectionRef = collection(db, `artifacts/${appId}/users/${userId}/${type}s`);
             const formData = new FormData(form);
             let data;
+            let dataArray;
 
             try {
                 if (type === 'sale') {
@@ -1153,19 +1090,15 @@
                                 companyId: selectedCompanyId,
                                 description: description,
                                 price: item.price,
-                                tax: item.tax
+                                tax: item.tax,
+                                id: crypto.randomUUID()
                             });
                         }
                     });
                     
-                    const newConceptPromises = [];
                     conceptsToCreate.forEach(conceptData => {
-                        newConceptPromises.push(addDoc(collection(db, `artifacts/${appId}/users/${userId}/concepts`), conceptData));
+                        allConceptsData.push(conceptData);
                     });
-
-                    if (newConceptPromises.length > 0) {
-                        await Promise.all(newConceptPromises);
-                    }
 
                     data = {
                         companyId: selectedCompanyId,
@@ -1185,9 +1118,14 @@
                         ventasExentas: parseFloat(document.getElementById('hiddenVentasExentas').value) || 0,
                         items: items
                     };
+                    dataArray = allSalesData;
                 } else {
                      data = { companyId: selectedCompanyId, ...Object.fromEntries(formData) };
                      delete data[`${type}Id`];
+                     if (type === 'purchase') dataArray = allPurchasesData;
+                     else if (type === 'contact') dataArray = allContactsData;
+                     else if (type === 'concept') dataArray = allConceptsData;
+                     else if (type === 'rate') dataArray = allRatesData;
                 }
 
                 if (type === 'sale' || type === 'purchase') {
@@ -1197,10 +1135,17 @@
                 }
                 
                 if (id) {
-                    await updateDoc(doc(collectionRef, id), data);
+                    const index = dataArray.findIndex(item => item.id === id);
+                    if (index !== -1) {
+                        dataArray[index] = { ...dataArray[index], ...data, id: id };
+                    }
                 } else {
-                    await addDoc(collectionRef, data);
+                    data.id = crypto.randomUUID();
+                    dataArray.push(data);
                 }
+                
+                saveAllData();
+                renderAndSummarize();
                 
                 let typeName = type.charAt(0).toUpperCase() + type.slice(1);
                 showAlert(`${typeName} ${id ? 'actualizada' : 'guardada'}.`, "success");
@@ -1227,10 +1172,15 @@
                 if (item) openModal(type, item);
             } else if (action === `delete-${type}`) {
                 if (await showConfirm(`¿Eliminar este registro?`)) {
-                    try {
-                        await deleteDoc(doc(db, `artifacts/${appId}/users/${userId}/${type}s`, id));
-                        showAlert(`Registro eliminado.`, "success");
-                    } catch (error) { showAlert("Error al eliminar.", "error"); }
+                    if (type === 'sale') allSalesData = allSalesData.filter(item => item.id !== id);
+                    else if (type === 'purchase') allPurchasesData = allPurchasesData.filter(item => item.id !== id);
+                    else if (type === 'contact') allContactsData = allContactsData.filter(item => item.id !== id);
+                    else if (type === 'concept') allConceptsData = allConceptsData.filter(item => item.id !== id);
+                    else if (type === 'rate') allRatesData = allRatesData.filter(item => item.id !== id);
+                    
+                    saveAllData();
+                    renderAndSummarize();
+                    showAlert(`Registro eliminado.`, "success");
                 }
             } else if (action === 'download-invoice') {
                 downloadInvoicePdf(id);
@@ -1248,7 +1198,7 @@
             const datalist = document.getElementById('concept-list');
             if (!datalist) return;
             datalist.innerHTML = '';
-            allConceptsData.forEach(concept => {
+            allConceptsData.filter(c => c.companyId === selectedCompanyId).forEach(concept => {
                 datalist.innerHTML += `<option value="${concept.description}"></option>`;
             });
         }
@@ -1280,7 +1230,7 @@
             const conceptInput = tr.querySelector('[name="description"]');
             conceptInput.addEventListener('input', (e) => {
                 const inputValue = e.target.value;
-                const concept = allConceptsData.find(c => c.description === inputValue);
+                const concept = allConceptsData.find(c => c.description === inputValue && c.companyId === selectedCompanyId);
                 if (concept) {
                     const row = e.target.closest('.item-row');
                     row.querySelector('[name="price"]').value = concept.price || 0;
@@ -1359,7 +1309,8 @@
 
         // --- GESTIÓN DE CONTACTOS Y TASAS ---
         function renderContactsTable() {
-            dom.contactsTableBody.innerHTML = allContactsData.length === 0 ? `<tr><td colspan="6" class="text-center py-10 opacity-70">No hay contactos guardados.</td></tr>` : allContactsData.map(c => `
+            const companyContacts = allContactsData.filter(c => c.companyId === selectedCompanyId);
+            dom.contactsTableBody.innerHTML = companyContacts.length === 0 ? `<tr><td colspan="6" class="text-center py-10 opacity-70">No hay contactos guardados.</td></tr>` : companyContacts.map(c => `
                 <tr class="table-row-hover">
                     <td class="px-6 py-4 text-sm">${c.name}</td>
                     <td class="px-6 py-4 text-sm">${c.rif}</td>
@@ -1374,7 +1325,8 @@
         }
 
         function renderConceptsTable() {
-            dom.conceptsTableBody.innerHTML = allConceptsData.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay conceptos guardados.</td></tr>` : allConceptsData.map(c => `
+            const companyConcepts = allConceptsData.filter(c => c.companyId === selectedCompanyId);
+            dom.conceptsTableBody.innerHTML = companyConcepts.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay conceptos guardados.</td></tr>` : companyConcepts.map(c => `
                 <tr class="table-row-hover">
                     <td class="px-6 py-4 text-sm">${c.description}</td>
                     <td class="px-6 py-4 text-sm">${c.price || 'N/A'}</td>
@@ -1387,7 +1339,8 @@
         }
 
         function renderRatesTable() {
-            dom.ratesTableBody.innerHTML = allRatesData.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay tasas de cambio guardadas.</td></tr>` : allRatesData.map(r => `
+            const companyRates = allRatesData.filter(r => r.companyId === selectedCompanyId);
+            dom.ratesTableBody.innerHTML = companyRates.length === 0 ? `<tr><td colspan="4" class="text-center py-10 opacity-70">No hay tasas de cambio guardadas.</td></tr>` : companyRates.map(r => `
                 <tr class="table-row-hover">
                     <td class="px-6 py-4 text-sm">${formatDate(r.fecha)}</td>
                     <td class="px-6 py-4 text-sm">${r.moneda}</td>
@@ -1410,27 +1363,33 @@
                 return;
             }
 
-            const applicableRate = allRatesData
-                .find(rate => rate.moneda === moneda && rate.fecha <= fecha);
+            const companyRates = allRatesData.filter(r => r.companyId === selectedCompanyId);
+            const applicableRate = companyRates
+                .filter(rate => rate.moneda === moneda && rate.fecha <= fecha)
+                .sort((a,b) => new Date(b.fecha) - new Date(a.fecha))[0]; // Get the most recent one
 
             if (applicableRate) {
                 tasaInput.value = applicableRate.tasa;
             } else {
-                tasaInput.value = '';
-                tasaInput.placeholder = 'No se encontró tasa';
+                tasaInput.value = '1.00';
+                if (moneda !== 'VES') {
+                    tasaInput.value = '';
+                    tasaInput.placeholder = 'No se encontró tasa';
+                }
             }
             
             calculateInvoiceTotals();
         }
 
         function populateContactDropdowns() {
+            const companyContacts = allContactsData.filter(c => c.companyId === selectedCompanyId);
             const saleSelect = dom.saleForm.querySelector('[name="contactId"]');
             const purchaseSelect = dom.purchaseForm.querySelector('[name="contactId"]');
             
             saleSelect.innerHTML = '<option value="">Seleccione un cliente</option>';
             purchaseSelect.innerHTML = '<option value="">Seleccione un proveedor</option>';
 
-            allContactsData.forEach(contact => {
+            companyContacts.forEach(contact => {
                 const option = `<option value="${contact.id}">${contact.name}</option>`;
                 if (contact.type === 'customer' || contact.type === 'both') saleSelect.innerHTML += option;
                 if (contact.type === 'supplier' || contact.type === 'both') purchaseSelect.innerHTML += option;
@@ -1446,41 +1405,59 @@
         dom.saleForm.querySelector('[name="contactId"]').addEventListener('change', () => handleContactSelection(dom.saleForm));
         dom.purchaseForm.querySelector('[name="contactId"]').addEventListener('change', () => handleContactSelection(dom.purchaseForm));
 
+        // --- GESTIÓN DE DATOS LOCALSTORAGE ---
+        function loadAllData() {
+            const db = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+            companiesData = db.companies || [];
+            allSalesData = db.sales || [];
+            allPurchasesData = db.purchases || [];
+            allContactsData = db.contacts || [];
+            allConceptsData = db.concepts || [];
+            allRatesData = db.rates || [];
+            summaryManualData = db.summaryData || {};
+        }
+
+        function saveAllData() {
+            const db = {
+                companies: companiesData,
+                sales: allSalesData,
+                purchases: allPurchasesData,
+                contacts: allContactsData,
+                concepts: allConceptsData,
+                rates: allRatesData,
+                summaryData: summaryManualData
+            };
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
         // --- CONFIGURACIÓN Y PERSISTENCIA ---
         [dom.fechaDesde, dom.fechaHasta].forEach(el => el.addEventListener('change', () => { 
             saveSettings(); 
-            listenToSummary();
             renderAndSummarize();
         }));
-        async function saveSettings() {
-            if (!settingsDocRef) return;
+        
+        function saveSettings() {
             const settings = {
                 selectedCompanyId: selectedCompanyId,
                 fechaDesde: dom.fechaDesde.value,
                 fechaHasta: dom.fechaHasta.value,
                 theme: currentTheme
             };
-            try { await setDoc(settingsDocRef, settings); } catch (error) { console.error("Error saving settings:", error); }
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         }
-        async function loadSettings() {
-            if (!settingsDocRef) return applyTheme('light'); // Default to light
-            try {
-                const docSnap = await getDoc(settingsDocRef);
-                const settings = docSnap.exists() ? docSnap.data() : {};
-                selectedCompanyId = settings.selectedCompanyId || null;
-                dom.fechaDesde.value = settings.fechaDesde || '';
-                dom.fechaHasta.value = settings.fechaHasta || '';
-                applyTheme(settings.theme || 'light'); // Load saved theme or default to light
-            } catch (error) { 
-                console.error("Error loading settings:", error); 
-                applyTheme('light'); 
-            }
+        
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+            selectedCompanyId = settings.selectedCompanyId || null;
+            dom.fechaDesde.value = settings.fechaDesde || '';
+            dom.fechaHasta.value = settings.fechaHasta || '';
+            applyTheme(settings.theme || 'light');
         }
         
         // --- CONSULTA DE PERÍODOS ANTERIORES ---
         function populatePeriodSelectors() {
-            const allData = [...allSalesData, ...allPurchasesData];
-            const years = [...new Set(allData.map(item => item.fecha.substring(0, 4)))].sort((a,b) => b-a);
+            const companyData = [...allSalesData, ...allPurchasesData].filter(item => item.companyId === selectedCompanyId);
+            const years = [...new Set(companyData.map(item => item.fecha.substring(0, 4)))].sort((a,b) => b-a);
             
             dom.yearSelector.innerHTML = '<option value="">-- Año --</option>';
             years.forEach(year => dom.yearSelector.innerHTML += `<option value="${year}">${year}</option>`);
@@ -1519,7 +1496,7 @@
             if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
 
             const isSales = type === 'sales';
-            const dataArray = isSales ? filterByDate(allSalesData) : filterByDate(allPurchasesData);
+            const dataArray = isSales ? filterByDate(allSalesData.filter(s => s.companyId === selectedCompanyId)) : filterByDate(allPurchasesData.filter(p => p.companyId === selectedCompanyId));
             if (dataArray.length === 0) return showAlert(`No hay ${isSales ? 'ventas' : 'compras'} para exportar en el período seleccionado.`, "error");
 
             let aoa = [
@@ -1658,7 +1635,7 @@
             const companyRif = document.getElementById('rifEmpresa').value;
             if (!companyName) return showAlert("Seleccione una empresa para exportar.", "error");
             
-            const salesData = filterByDate(allSalesData);
+            const salesData = filterByDate(allSalesData.filter(s => s.companyId === selectedCompanyId));
             if (salesData.length === 0) return showAlert("No hay ventas para exportar en el período seleccionado.", "error");
 
             const { jsPDF } = window.jspdf;
@@ -1719,8 +1696,8 @@
             const fromDate = new Date(dom.fechaDesde.value + 'T00:00:00');
             const firstDayOfMonth = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
 
-            const previousPurchases = allPurchasesData.filter(p => new Date(p.fecha) < firstDayOfMonth);
-            const currentPurchases = filterByDate(allPurchasesData);
+            const previousPurchases = allPurchasesData.filter(p => p.companyId === selectedCompanyId && new Date(p.fecha) < firstDayOfMonth);
+            const currentPurchases = filterByDate(allPurchasesData.filter(p => p.companyId === selectedCompanyId));
 
             if (currentPurchases.length === 0 && previousPurchases.length === 0) return showAlert("No hay compras para exportar.", "error");
 
